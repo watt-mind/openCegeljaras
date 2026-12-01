@@ -1,0 +1,24 @@
+# Synthetic form-create fixtures
+
+Each `*.json` file is a hand-written `form create` spec and the `*.xml` file
+of the same name is its golden output, compared byte for byte by the tests.
+The data is placeholder only: `Minta Kft.`, the registry number
+`0109999999`, `example.com` addresses, and all-zero or all-nine identifiers.
+No real company, person, case, or filing appears here, and nothing is derived
+from a client dossier or from ignored private material.
+
+| Spec | Covers |
+| :--- | :--- |
+| `valtozas-minta-kft.json` | The worked example: Adatlap with fees, procedure flags, attachments, and attorney; rovat 2, 5 (one entry deleted, one added), 13, and 1(09) with a natural-person and a company member |
+| `valtozas-alternativak.json` | Every remaining choice alternative: the three `Tisztség` forms, foreign tax identifier, both residences, `Cégmutató` with an EUID, all eight procedure flags, the `sorszám` attribute, false booleans, and values that need XML escaping |
+| `valtozas-minimal.json` | The smallest accepted spec: a required-only Adatlap |
+
+On **2026-12-01**, against a mirror of the pinned bundle that `schemas verify`
+reported fully verified, `xmllint --nonet --noout --schema
+cegnyomtatvany-20260101.xsd` (libxml2 2.9.13) accepted all three golden XML
+files. That is recorded evidence that an ignored test can re-run with
+`OPENCEGELJARAS_SCHEMA_BUNDLE`; it is not the technical conditions, not a
+signature check, and not acceptance by any authority.
+
+Like the rest of `tests/fixtures`, these files are released under
+[CC0](../LICENSE).

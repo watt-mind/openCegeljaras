@@ -50,6 +50,20 @@ and reaches standard output only with `--show-values`. Core unit tests cover
 the walk, the path model, the arena that keeps one entry per node rather than
 one per path component, and the comparison, without the binary.
 
+The `form create` contract tests run the built binary over three synthetic
+specs in `tests/fixtures/create/` and assert byte-identical golden XML on
+stdout and through `--out`, the JSON and human reports, no-clobber on an
+existing file and on a dangling symlink, exit 3 for an unwritable output,
+pointer-addressed findings with no file written and no partial XML on stdout,
+that a sentinel value in a refused spec reaches neither stream, unknown keys
+and wrong types refused as `spec_invalid`, unreadable and oversized specs,
+`--json` without `--out` as a usage error, the round trip through `form
+inspect` and `form fields`, and the capability listing. Core unit tests cover
+every facet check, the finding order and cap, key-order independence, and
+the serialiser's escaping and namespace declarations. An ignored test runs
+the real `xmllint` over every golden XML against the bundle named by
+`OPENCEGELJARAS_SCHEMA_BUNDLE`.
+
 The `schemas` contract tests run the built binary over the synthetic CC0 mini
 graph in `tests/fixtures/schemas/`: the stored good and tampered bundles, and
 copies generated into a scratch directory for an unpinned import, more

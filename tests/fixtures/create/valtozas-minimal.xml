@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<n:Nyomtatvány
+    xmlns:n="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101#"
+    xmlns:vk="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/valtozasbejegyzesiKerelem-20240101#"
+    xmlns:cgjsz="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/common/basic/cegjegyzekszam-20210101#"
+    xmlns:nev="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/common/simple/nev-20210101#"
+    xmlns:tc="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/common/complex/tagoltCim-20210101#"
+    xmlns:jka="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/adatlap/jogiKepviseloAdatai-20210101#"
+    xmlns:email="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/common/simple/email-20221001#">
+  <vk:VáltozásbejegyzésiKérelem Cégforma="09" cégjegyzékszám="0109999999">
+    <vk:Adatlap>
+      <cgjsz:Cégjegyzékszám>0109999999</cgjsz:Cégjegyzékszám>
+      <nev:Név>Minta Kft.</nev:Név>
+      <tc:TagoltCím>
+        <tc:Hely>Budapest</tc:Hely>
+      </tc:TagoltCím>
+      <jka:JogiKépviselőAdatai>
+        <nev:Név>Dr. Minta Ügyvéd</nev:Név>
+        <tc:TagoltCím>
+          <tc:Hely>Budapest</tc:Hely>
+        </tc:TagoltCím>
+        <email:E-mail>ugyved@example.com</email:E-mail>
+      </jka:JogiKépviselőAdatai>
+    </vk:Adatlap>
+  </vk:VáltozásbejegyzésiKérelem>
+</n:Nyomtatvány>

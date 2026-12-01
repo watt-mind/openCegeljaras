@@ -1,5 +1,6 @@
 //! Command-line entry point for the openCegeljaras scaffold.
 
+mod create;
 mod fields;
 mod form;
 mod output;
@@ -14,6 +15,7 @@ use clap::{Args, Parser, Subcommand};
 use opencegeljaras_core::{INTROSPECTION_COMMANDS, OPERATIONS, PROJECT, STAGE, source_catalog};
 use serde_json::{Value, json};
 
+use crate::create::CreateArgs;
 use crate::fields::{DiffArgs, FieldsArgs};
 use crate::form::InspectArgs;
 use crate::output::{
@@ -70,6 +72,8 @@ enum FormCommand {
     Fields(FieldsArgs),
     /// Compare two recognised local form files field by field.
     Diff(DiffArgs),
+    /// Write one change-registration form from a JSON spec. Not validation.
+    Create(CreateArgs),
 }
 
 #[derive(Debug, Args)]
@@ -209,6 +213,9 @@ fn run() -> u8 {
         Command::Form {
             command: FormCommand::Diff(args),
         } => fields::diff(&args),
+        Command::Form {
+            command: FormCommand::Create(args),
+        } => create::create(&args),
         Command::Schemas { command } => schemas::run(&command),
     };
 

@@ -81,6 +81,10 @@ The inspected openSzigno author currently writes a fixed default namespace
 and categories; this integration requires a reviewed extension, not merely
 calling its existing `create` command with a different filename.
 
+The [form creation contract](form-create.md) covers the first slice, `form
+create` for the change-registration variant with the Adatlap and rovat 2, 5,
+13, and 1(09). `dossier plan` and `--profile` remain proposals.
+
 Gate: schema-valid deterministic output, no-clobber writes, round trips,
 reviewable field diffs, independent vendor interoperability, and synthetic
 test-service acceptance where an authorized service exists. Do not test against

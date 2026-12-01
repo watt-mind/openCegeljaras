@@ -818,6 +818,7 @@ fn capabilities_lists_both_operations_and_the_existing_ones_are_unchanged() {
             "form validate",
             "form fields",
             "form diff",
+            "form create",
             "schemas list",
             "schemas verify",
         ])

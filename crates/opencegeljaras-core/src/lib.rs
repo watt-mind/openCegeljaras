@@ -15,6 +15,7 @@ pub const OPERATIONS: &[&str] = &[
     "form validate",
     "form fields",
     "form diff",
+    "form create",
     "schemas list",
     "schemas verify",
 ];
@@ -76,6 +77,7 @@ mod tests {
                 "form validate",
                 "form fields",
                 "form diff",
+                "form create",
                 "schemas list",
                 "schemas verify"
             ]

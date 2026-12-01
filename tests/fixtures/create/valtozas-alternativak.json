@@ -1,0 +1,83 @@
+{
+  "spec_version": 1,
+  "form": "valtozasbejegyzesi_kerelem",
+  "cegforma": "09",
+  "cegjegyzekszam": "0109999999",
+  "adatlap": {
+    "nev": "Minta & <Társa> Kft.",
+    "tagolt_cim": { "hely": "Budapest", "ker": "I." },
+    "eljaras_adatai": {
+      "nevfoglalasi_hatarozat": "0100999999",
+      "ismetelt_benyujtas": "igen",
+      "atalakulas_napja": "nem",
+      "rt_tozsdei_bevezetes_csak_tokeemeles": "nem",
+      "kft_jegyzett_toke": "igen",
+      "rt_tozsdei_bevezetes": "nem",
+      "rt_tozsdei_bevezetes_igazolasa": "nem",
+      "online_eljaras": "igen"
+    },
+    "mellekletek": {
+      "mellekletek_szama": 1,
+      "melleklet": [ { "megnevezes": "Meghatalmazás \"A\" példány" } ]
+    },
+    "jogi_kepviselo_adatai": {
+      "nev": "Dr. Minta Ügyvéd",
+      "tagolt_cim": { "hely": "Budapest" },
+      "e_mail": "iroda.minta+ceg@sub.example.com"
+    }
+  },
+  "altalanos_adatok": {
+    "kepviseletre_jogosultak": [
+      {
+        "alrovat": { "sorszam": 1 },
+        "kepviselet_modja": "együttes",
+        "meghatarozo_alairo": "nem",
+        "masik_alairo_neve": "Példa Péter",
+        "tisztseg": { "tisztsegviselo": "cégvezető" },
+        "termeszetes_szemely": {
+          "szemelymutato": {
+            "nev": "Minta Béla",
+            "anyja_neve": "Példa Ilona",
+            "kulfoldi_adoazonosito_jel": { "azonosito": "DE-0000000", "orszag": "DE" },
+            "lakohely": { "tagolt_cim": { "hely": "Szeged" } },
+            "kulfoldi_lakohely": { "tagolt_cim": { "orszag": "DE", "irsz": "10115", "hely": "Berlin" } }
+          }
+        },
+        "cegmutato": {
+          "ceg_azonosito": {
+            "euid": "HUOCCSZ.01-09-999997",
+            "nev": "Példa Szolgáltató Kft.",
+            "tagolt_cim": { "hely": "Debrecen" }
+          }
+        },
+        "jogviszony": { "kezdete": "2026-01-01", "vege": "2030-12-31" }
+      },
+      {
+        "kepviselet_modja": "a vezető tisztségviselő képviseleti jogot nem gyakorol",
+        "tisztseg": { "tisztseg": "egyéb: felügyelőbizottsági titkár" },
+        "termeszetes_szemely": {
+          "szemelymutato": { "nev": "Minta Cecília", "anyja_neve": "Példa Rózsa" }
+        }
+      },
+      {
+        "kepviselet_modja": "önálló",
+        "tisztseg": { "vezeto_tisztsegviselo": "egyéb: elnök" },
+        "termeszetes_szemely": {
+          "szemelymutato": { "nev": "Minta Dénes", "anyja_neve": "Példa Zsófia" }
+        }
+      }
+    ]
+  },
+  "cegformatol_fuggo_adatok": {
+    "kft_tagok_adatai": [
+      {
+        "alrovat": { "aktualis_sorszam": "00010", "torolve": false, "modositva": false },
+        "termeszetes_szemely": {
+          "szemelymutato": { "nev": "Minta Elemér", "anyja_neve": "Példa Teréz" }
+        },
+        "bizalmi_vagyonkezelo": "nem",
+        "egyeni_vallalkozoi_nyilvantartasi_szam": "99999999"
+      }
+    ]
+  }
+}

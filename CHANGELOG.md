@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Reviewed contract and implementation of `form create`, the first
+  preparation operation: a strict JSON spec for the change-registration
+  variant (Adatlap, rovat 2, 5, 13, and 1(09) with `alrovat` attributes and
+  `VáltozásIdőpontja`), facet checks derived from the pinned 2026 schemas with
+  JSON-Pointer findings at exit 4, deterministic UTF-8 serialisation in schema
+  order, and create-new output that never replaces a file. Synthetic specs and
+  golden XML under `tests/fixtures/create/`, accepted by `xmllint` against a
+  verified mirror on 2026-12-01.
 - `form validate` accepts libxml2 2.9.13, the system `xmllint` on macOS,
   after its output formats were checked against 2.9.14's. Homebrew's
   libxml2 2.13 and later stays unsupported because its validity-error and
