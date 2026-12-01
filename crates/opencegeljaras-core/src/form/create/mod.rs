@@ -88,8 +88,7 @@ fn reason(error: &serde_json::Error) -> String {
         .map_or(message.as_str(), |(head, _)| head);
     let names_key =
         message.starts_with("unknown field `") || message.starts_with("missing field `");
-    let names_variant = message.starts_with("unknown variant `");
-    if (names_key || names_variant) && message.len() <= 512 && message.is_ascii() {
+    if names_key && message.len() <= 512 && message.is_ascii() {
         message.to_owned()
     } else if error.is_syntax() || error.is_eof() {
         String::from("not well-formed JSON")
@@ -157,6 +156,16 @@ pub fn create(bytes: &[u8]) -> Result<Created, CreateError> {
         .with("cégjegyzékszám", spec.cegjegyzekszam.as_str());
     let root = Element::parent(Ns::N, "Nyomtatvány", vec![kerelem]);
     let xml = xml::serialise(&root);
+    if !xml.chars().all(rules::is_xml_char) {
+        // Every text field is checked by a pattern that excludes these; this
+        // is a backstop so that exit 0 never comes with unparseable XML.
+        let mut findings = Findings::default();
+        findings.push("", RuleCode::InvalidCharacters);
+        return Err(CreateError::Nonconformant {
+            findings: findings.list,
+            truncated: false,
+        });
+    }
     let sha256 = Sha256::digest(xml.as_bytes())
         .iter()
         .map(|byte| format!("{byte:02x}"))

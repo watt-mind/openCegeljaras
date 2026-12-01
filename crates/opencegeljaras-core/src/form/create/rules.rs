@@ -205,7 +205,7 @@ pub fn is_euid(text: &str) -> bool {
     }
     if characters
         .iter()
-        .any(|&character| matches!(character, '\n' | '\r'))
+        .any(|&character| matches!(character, '\n' | '\r') || !is_xml_char(character))
     {
         return false;
     }
@@ -215,6 +215,13 @@ pub fn is_euid(text: &str) -> bool {
             && characters[2..dot].iter().all(|&character| character != ' ')
             && (3..=35).contains(&(characters.len() - dot - 1))
     })
+}
+
+/// The XML 1.0 `Char` production: `#x9 | #xA | #xD | [#x20-#xD7FF] |
+/// [#xE000-#xFFFD] | [#x10000-#x10FFFF]`.
+#[must_use]
+pub fn is_xml_char(character: char) -> bool {
+    matches!(character, '\t' | '\n' | '\r' | '\u{20}'..='\u{D7FF}' | '\u{E000}'..='\u{FFFD}' | '\u{10000}'..)
 }
 
 /// An `xs:date` written `YYYY-MM-DD` with no time zone, naming a real day.

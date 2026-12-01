@@ -142,6 +142,9 @@ fn euid_needs_a_country_a_register_a_dot_and_an_id() {
         assert!(rules::is_euid(good), "{good}");
     }
     for bad in [
+        "HUAB.x\u{0001}yz",
+        "HUAB.x\u{0000}yz",
+        "HUAB.x\u{FFFF}yz",
         "HU1.abc",
         "hu12.abc",
         "HU12.ab",
@@ -374,6 +377,17 @@ fn parse_failures_name_keys_but_never_values() {
     assert!(reason.starts_with("unknown field `titok`"), "{reason}");
 
     let mut spec = minimal();
+    spec["altalanos_adatok"] = json!({ "kepviseletre_jogosultak": [{
+        "kepviselet_modja": "önálló",
+        "tisztseg": "SENTINEL-VALUE-7731",
+        "termeszetes_szemely": { "szemelymutato": { "nev": "A", "anyja_neve": "B" } }
+    }]});
+    assert_eq!(
+        invalid(&serde_json::to_vec(&spec).expect("serialises")),
+        "invalid value or type"
+    );
+
+    let mut spec = minimal();
     spec["adatlap"]["illetek_osszeg"] = json!("SENTINEL-VALUE-7731");
     assert_eq!(
         invalid(&serde_json::to_vec(&spec).expect("serialises")),
@@ -413,5 +427,35 @@ fn unsupported_versions_and_forms_are_refused() {
     assert_eq!(
         invalid(&serde_json::to_vec(&spec).expect("serialises")),
         "unsupported spec_version or form"
+    );
+}
+
+#[test]
+fn non_xml_characters_never_reach_a_created_document() {
+    for character in ['\u{0}', '\u{1}', '\u{1f}', '\u{fffe}', '\u{ffff}'] {
+        assert!(!rules::is_xml_char(character), "{character:?}");
+    }
+    for character in [
+        '\t',
+        '\n',
+        '\r',
+        ' ',
+        '\u{d7ff}',
+        '\u{e000}',
+        '\u{fffd}',
+        '\u{10000}',
+    ] {
+        assert!(rules::is_xml_char(character), "{character:?}");
+    }
+    let mut spec = minimal();
+    spec["cegformatol_fuggo_adatok"] = json!({ "kft_tagok_adatai": [{ "cegmutato": {
+        "ceg_azonosito": { "euid": "HUAB.x\u{0001}yz", "nev": "C", "tagolt_cim": { "hely": "D" } }
+    }}]});
+    assert_eq!(
+        findings(&spec),
+        [(
+            "/cegformatol_fuggo_adatok/kft_tagok_adatai/0/cegmutato/ceg_azonosito/euid".to_owned(),
+            RuleCode::InvalidFormat
+        )]
     );
 }

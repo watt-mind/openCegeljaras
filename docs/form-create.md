@@ -129,7 +129,7 @@ and a fixed message; the value itself is never echoed.
 | `invalid_characters` | Text outside the `cjszoveg` pattern: first character from the allowed set without space, the rest from the set with space (digits, ASCII letters, `ÁÉÍÓÖŐÚÜŰáéíóöőúüű`, `äÄß§`, and the ASCII punctuation the pattern lists, which includes the vertical bar) |
 | `too_long` | Longer than the element's `maxLength`, counted in Unicode scalar values |
 | `not_allowed` | Not one of the element's enumeration values, or a `Tisztség` value outside its pattern |
-| `invalid_format` | Cégjegyzékszám, névfoglalási határozat, e-mail, country code, tax identifier, EUID, adószám, `AktuálisSorszám` (five digits), or egyéni vállalkozói nyilvántartási szám not matching its pattern |
+| `invalid_format` | Cégjegyzékszám, névfoglalási határozat, e-mail, country code, tax identifier, EUID (also refusing characters outside XML 1.0 `Char`), adószám, `AktuálisSorszám` (five digits), or egyéni vállalkozói nyilvántartási szám not matching its pattern |
 | `invalid_date` | Not a calendar date written `YYYY-MM-DD` |
 | `empty_list` | A list whose element requires at least one occurrence |
 | `too_many` | More than 1000 entries in one list |
@@ -138,6 +138,15 @@ and a fixed message; the value itself is never echoed.
 | `must_be_true` | `nincs_adoazonosito_jel` or `nincs_euid` given as false |
 | `rovat_not_for_cegforma` | `kft_tagok_adatai` with a `cegforma` other than `"09"` |
 | `section_empty` | `altalanos_adatok` or `cegformatol_fuggo_adatok` present with no rovat |
+
+As a backstop, a serialised document containing any character outside the
+XML 1.0 `Char` production is refused with one `invalid_characters` finding
+at the empty pointer; the checks above make this unreachable.
+
+Not checked, because the schema does not enforce it: that a
+`Személymutató` carries `lakohely` or `kulfoldi_lakohely` (the schema's own
+annotation calls one of them required). The attorney must supply it where
+the court expects it.
 
 At most 256 findings are reported, then `findings_truncated: true`. These
 checks are derived from the schema text and kept narrower where in doubt;
@@ -158,7 +167,10 @@ environment, no randomness.
 
 `--out FILE` opens `FILE` with create-new semantics, so an existing file or
 symlink is never followed or replaced; on a write failure the partial file
-is removed. The path never appears in any output.
+is removed. That removal is by path, so a file swapped in by another
+process between the failed write and the removal could be deleted; this is
+reachable only on an I/O failure in a directory another party controls.
+The path never appears in any output.
 
 JSON `data` on exit 0:
 
@@ -195,9 +207,11 @@ Exit codes and fixed codes:
 | `output_unwritable` | 3 | the output file could not be written |
 
 On `spec_invalid`, `data.location` holds `line` and `column` and
-`data.reason` is the parser's message only when it names a key
-(`unknown field …` or `missing field …`), otherwise the fixed text
-`invalid value or type`, so values never leak. On `spec_nonconformant`,
+`data.reason` is one of: the parser's message when it names a key
+(`unknown field …` or `missing field …`); `not well-formed JSON`;
+`unsupported spec_version or form`; or the fixed text `invalid value or
+type` for every other shape error, including a wrong value where a choice
+object such as `tisztseg` is expected, so values never leak. On `spec_nonconformant`,
 `data.findings` lists `{ pointer, code, message }` and no file is created.
 The stderr line is `opencegeljaras: form create: <code> (exit N)` on every
 non-zero exit.
