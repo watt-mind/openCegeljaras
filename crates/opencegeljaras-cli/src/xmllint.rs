@@ -28,7 +28,8 @@ const EXECUTABLE: &str = "xmllint";
 pub(crate) const MIN_LIBXML_VERSION: u32 = 20913;
 /// First libxml2 version whose xmllint diagnostics were *not* established.
 ///
-/// From 2.13 a validity error no longer names the element before
+/// From 2.13 (observed on Homebrew's 2.15.4) a validity error no longer
+/// names the element before
 /// `Schemas validity error`, and a skipped location is reported as
 /// `I/O warning : failed to load` rather than `failed to load external
 /// entity`, so neither the finding parser nor the incomplete-graph check
