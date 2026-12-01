@@ -250,3 +250,15 @@ fn every_error_carries_a_fixed_code_message_and_exit() {
         assert!(!error.message().ends_with('.'));
     }
 }
+
+#[test]
+fn the_unavailable_message_names_the_enforced_range_and_the_option() {
+    let message = ValidateError::ValidatorUnavailable.message();
+    let range = format!(
+        "{} <= version < {}",
+        crate::xmllint::MIN_LIBXML_VERSION,
+        crate::xmllint::MAX_LIBXML_VERSION
+    );
+    assert!(message.contains(&range), "{message}");
+    assert!(message.contains("--xmllint EXE"), "{message}");
+}

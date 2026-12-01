@@ -82,7 +82,7 @@ messages:
 | :--- | :--- | :--- |
 | `nonconformant` | 4 | the form does not conform to the pinned schema graph |
 | `bundle_unverified` | 5 | the schema bundle's form closure does not match the pinned manifest |
-| `validator_unavailable` | 5 | no supported xmllint validator could be run |
+| `validator_unavailable` | 5 | no supported xmllint validator could be run: libxml2 2.9.13 up to but excluding 2.13 (20913 <= version < 21300) is required; name one with --xmllint EXE |
 | `validator_failed` | 5 | the validator did not produce a conformance result |
 
 It also returns `form inspect`'s own exit 1 codes unchanged, and `schemas
@@ -91,7 +91,7 @@ at exit 1, with `command` reported as `form validate`.
 
 XSD conformance is delegated to a caller-installed `xmllint` through an
 explicit process adapter in the CLI crate, so the core keeps no C dependency
-and no `unsafe`. The adapter accepts libxml2 2.9.14 up to but excluding 2.13,
+and no `unsafe`. The adapter accepts libxml2 2.9.13 up to but excluding 2.13,
 because later releases changed the diagnostic formats it parses. It writes the
 bytes the inspect boundary accepted into a private temporary directory, spawns
 one child there with a cleared environment plus `PATH` (and `SystemRoot`,

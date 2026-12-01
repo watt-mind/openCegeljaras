@@ -29,6 +29,10 @@ use crate::xmllint::{self, AdapterError, DOCUMENT_NAME, VALIDATOR_NAME};
 const COMMAND: &str = "form validate";
 /// The fixed notice carried by every `form validate` envelope.
 const NOTICE: &str = "XSD conformance of one form against the pinned 2026 graph as interpreted by the named libxml2 version; not the technical conditions, not a signature check, not acceptance";
+/// The `validator_unavailable` message: the supported range and the way out.
+///
+/// The version actually read, if any, is `data.validator.version`.
+const SUPPORTED_VALIDATORS: &str = "no supported xmllint validator could be run: libxml2 2.9.13 up to but excluding 2.13 (20913 <= version < 21300) is required; name one with --xmllint EXE";
 /// How long the CLI lets one validator run take.
 const TIMEOUT: Duration = Duration::from_secs(60);
 /// Findings kept before the list is reported as truncated.
@@ -199,7 +203,7 @@ impl ValidateError {
             Self::BundleUnverified => {
                 "the schema bundle's form closure does not match the pinned manifest"
             }
-            Self::ValidatorUnavailable => "no supported xmllint validator could be run",
+            Self::ValidatorUnavailable => SUPPORTED_VALIDATORS,
             Self::ValidatorFailed => "the validator did not produce a conformance result",
         }
     }
@@ -227,6 +231,8 @@ struct Outcome<'a> {
     findings: Option<Findings>,
     /// The `xsd_conformance` check result.
     conformance: &'static str,
+    /// Whether no supported validator could be run, for the report's hint.
+    unavailable: bool,
 }
 
 impl<'a> Outcome<'a> {
@@ -239,6 +245,7 @@ impl<'a> Outcome<'a> {
             validator: Value::Null,
             findings: None,
             conformance: "not_performed",
+            unavailable: false,
         }
     }
 }
@@ -307,12 +314,14 @@ fn conform(outcome: &mut Outcome<'_>, bytes: &[u8], args: &ValidateArgs) -> Comm
 
     let Some(exe) = xmllint::locate(args.xmllint.as_deref()) else {
         outcome.validator = validator_value(None, None);
+        outcome.unavailable = true;
         return fail(outcome, args, ValidateError::ValidatorUnavailable);
     };
 
     match xmllint::run(&exe, &root, bytes, TIMEOUT) {
         Err(AdapterError::Unavailable { version }) => {
             outcome.validator = validator_value(version, None);
+            outcome.unavailable = true;
             fail(outcome, args, ValidateError::ValidatorUnavailable)
         }
         Err(AdapterError::Failed { version, exit_code }) => {
@@ -440,6 +449,9 @@ fn report(outcome: &Outcome<'_>, inspection: &Inspection) -> String {
         "validator: {}\n",
         validator_verdict(&outcome.validator)
     ));
+    if outcome.unavailable {
+        report.push_str(&format!("  {SUPPORTED_VALIDATORS}\n"));
+    }
     report.push_str(&format!(
         "xsd conformance: {}\n",
         outcome.conformance.replace('_', " ")

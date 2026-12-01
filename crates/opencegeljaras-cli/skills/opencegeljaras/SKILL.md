@@ -109,7 +109,8 @@ because the notice then ends with "unpinned manifest".
 Verify the bundle before you validate anything against it. Then run
 `opencegeljaras form validate <PATH> --bundle DIR --json`. It inspects the
 file, re-verifies the bundle itself, and runs one `xmllint` from libxml2
-2.9.14 up to but excluding 2.13, which the operator installed: `--xmllint EXE`
+2.9.13 up to but excluding 2.13, which the operator installed (the macOS
+system `/usr/bin/xmllint` qualifies; Homebrew's libxml2 does not): `--xmllint EXE`
 names it, otherwise the first one on `PATH` is used. The accepted bytes are
 copied into a private temporary directory, the child is spawned there with a
 cleared environment and a fixed argument list, and nothing the document names
