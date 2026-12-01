@@ -8,8 +8,8 @@ given a verified bundle, an XSD-conformance result for the outer dossier.
 Neither command verifies a signature, sends anything, or decides
 acceptance.
 
-Status: **contract, not implemented.** `capabilities` lists the operations
-only after the behaviour and tests below exist.
+Status: implemented and reviewed; this document remains the contract the
+implementation is held to.
 
 ## Problem and context
 
@@ -42,7 +42,7 @@ package 3 mirror) and its ten-resource closure:
 - `Document` holds a `DocumentProfile` with `Title` restricted by 194
   XSD `pattern` facets that name attachment roles, the first being
   `A kérelem formanyomtatványa` (the application form). They are regular
-  expressions, not literals: 29 contain `( … )` groups, two end in
+  expressions, not literals: 34 contain `( … )` groups, two end in
   `( - .*)?` (a fixed prefix plus an arbitrary suffix), and many contain
   an unescaped `.`. Then an optional, untyped `E-category` (the six-value
   enumeration `electronic data`, `electronic document`,
@@ -158,7 +158,9 @@ beyond what is stated:
 - `dossier`: `title` and `category` are reported only when they are one
   of the enumerated values above, otherwise `null` with
   `title_known: false` or `category_known: false`; `creation_date` is
-  reported when it matches `xs:dateTime` lexically, otherwise `null`;
+  reported when it has the date-time shape and is at most 256 ASCII
+  characters, otherwise `null`. This check does not validate calendar
+  or clock ranges;
   `ack_email_present` and `location_present` booleans; the
   company-identity block as presence booleans `cegforma`,
   `cegjegyzekszam`, `cegnev`, `cegszekhely`; `documents_id_fixed` true
@@ -181,11 +183,12 @@ beyond what is stated:
   applicable reason wins: `object_missing` (no `ds:Object` inside the
   `Document`); `object_not_text` (the object has element children);
   `transform_not_plain_base64` (the chain is not exactly `base64`);
-  `not_xml` (neither `text/xml` nor `application/xml` is declared and the
-  extension is not `xml`, case-insensitively); `payload_too_large` (after
-  removing XML whitespace in one pass, the base64 text is longer than
-  16 MiB × 4 / 3 + 4 characters, checked before any decoding);
-  `base64_invalid` (strict alphabet, padding required, decode failure);
+  `not_xml` (declared nested dossier, or neither `text/xml` nor
+  `application/xml` is declared and the extension is not `xml`,
+  case-insensitively); `payload_too_large` (after removing XML whitespace,
+  the encoded length or decoded length exceeds the 16 MiB payload limit,
+  checked before decoding);
+  `base64_invalid` (invalid alphabet, padding, or nonzero padding bits);
   otherwise `inspected`. When `inspected`, `form` is the `form inspect`
   result over the decoded bytes: on a recognised form
   `{ status: "recognized", profile, variant, sections }`; on exit-4
@@ -194,12 +197,13 @@ beyond what is stated:
   the inspect error code. Otherwise `form` is `null`. Payloads are never
   written to disk and never printed.
 - `signatures_present` and `timestamps_present` count the elements at
-  dossier level and inside documents; nothing is verified.
-- Always shown: enumerated titles and categories, a lexically valid
-  `creation_date`, matched roles, declared MIME tokens, counts, and
-  presence flags. With `--show-values` each document's declared title and
-  the four company-identity values are added verbatim (cut at 256
-  scalars) as `title` on the document and `identity_values` on the
+  dossier level and inside all documents, including those beyond the report
+  limit.
+- Always shown: enumerated titles and categories, a bounded
+  `creation_date` matching the shape above, matched roles, declared MIME
+  tokens, counts, and presence flags. With `--show-values` each document's
+  declared title and the four company-identity values are added verbatim
+  (cut at 256 scalars) as `title` on the document and `identity_values` on the
   dossier (an object with the keys `cegforma`, `cegjegyzekszam`, `cegnev`,
   `cegszekhely`, each a string or null), and `values_redacted` becomes
   false.
@@ -271,13 +275,9 @@ boundary lines. Document-derived strings are escaped JSON literals.
 
 ### Cost
 
-The 64 MiB input bounds everything: the raw input is one buffer (64
-MiB), the decoded text is one copy (64 MiB), the whitespace-stripped
-base64 of one document is at most one more
-copy, the decoded payload is at most 16 MiB, and `form inspect` over it
-adds its own 16 MiB decode copy, so the worst case stays near 225 MiB and
-the total decoded payload across documents is under 48 MiB. Documents
-are processed one at a time and their buffers dropped before the next.
+The raw input is capped at 64 MiB. Peak memory also includes decoded XML,
+the XML tree and parser allocations, and the report. Payloads are decoded
+one at a time, with at most 16 MiB of decoded payload bytes each.
 
 ## `dossier preflight`
 
@@ -293,11 +293,11 @@ is a fixed string per code and status, never a document value.
 | `procedure_title` | `passed` when `title_known`, else `failed` | `xsd-2026` |
 | `dossier_category` | `passed` when the category is `electronic dossier` or `elektronikus akta`; `not_applicable` for a receipt; `failed` otherwise (the XSD allows all four; the filing rule is this project's) | `openCegeljaras` |
 | `documents_id` | `passed` when `documents_id_fixed`, else `failed` | `xsd-2026` |
-| `form_document_present` | `passed` when exactly one document has the role `A kérelem formanyomtatványa`; `failed` for zero or several (the XSD allows zero documents) | `openCegeljaras` |
-| `form_recognized` | `passed` when that document's `form.status` is `recognized`; `failed` when it is any other inspect status or `rejected`; `not_performed` when `payload` is not `inspected` or `form_document_present` failed | `form-2026` |
+| `form_document_present` | `passed` when exactly one document has the role `A kérelem formanyomtatványa`; `failed` for several or a complete list with zero; `not_performed` when the list is truncated and the listed documents have at most one (the XSD allows zero documents) | `openCegeljaras` |
+| `form_recognized` | `passed` when that document's `form.status` is `recognized`; `failed` when it is any other inspect status or `rejected`; `not_performed` unless `payload` is `inspected` and `form_document_present` passed | `form-2026` |
 | `form_matches_procedure` | `passed` when the variant matches the title: `Névfoglalási kérelem` needs `nevfoglalasi-kerelem-20210401`; `Bejegyzési kérelem` and `Ismételt bejegyzési kérelem` need `cegbejegyzesi-kerelem-20260101`; `Változás bejegyzési kérelem` needs `valtozasbejegyzesi-kerelem-20240101`; `failed` on a mismatch; `not_applicable` for `Egyéb beadvány` and `Hiánypótlás`; `not_performed` when `form_recognized` did not pass | `openCegeljaras` |
 | `document_roles_known` | `passed` when every listed document has `role_known`, else `failed`; `not_performed` when `documents_truncated` | `xsd-2026` |
-| `transforms_supported` | `passed` when every chain is one of `base64`, `zip,base64`, `encrypt,base64`, `zip,encrypt,base64`, else `failed` (the XSD permits any sequence; the chain rule is the e-dossier specification as openSzigno implements it) | `openCegeljaras` |
+| `transforms_supported` | `passed` when every chain is one of `base64`, `zip,base64`, `encrypt,base64`, `zip,encrypt,base64`; `failed` for a listed unsupported chain; `not_performed` when the list is truncated and no listed chain failed (openSzigno implements this chain rule and the XSD permits any sequence) | `openCegeljaras` |
 | `signature_present` | `passed` when `signatures_present >= 1`, else `failed`; presence only, validity is never assessed | `openCegeljaras` |
 | `timestamp_present` | `passed` when `timestamps_present >= 1`, else `failed`; presence only | `openCegeljaras` |
 | `xsd_conformance` | `passed`/`failed` from the validator; `not_performed` without `--bundle` or on any exit-5 condition, including the new exit-5 code `payload_exceeds_validator_limit` when any text node exceeds 10 000 000 bytes, in which case the validator is not spawned and the code is both `error.code` and the finding's `detail` | `xsd-2026` |
@@ -366,7 +366,7 @@ of the xmllint adapter apply unchanged.
 | Path | Role |
 | :--- | :--- |
 | `crates/opencegeljaras-core/src/dossier/` (new: model, recognition, roles table, base64, findings), `form/mod.rs` limits profile, `schema` dossier closure | Core |
-| `crates/opencegeljaras-cli/src/dossier.rs` (new), `main.rs` wiring, `schemas.rs` for `dossier_closure_verified`, `validate.rs`/`xmllint.rs` reuse | CLI |
+| `crates/opencegeljaras-cli/src/dossier/` (new), `main.rs` wiring, `schemas.rs` for `dossier_closure_verified`, `validate.rs`/`xmllint.rs` reuse | CLI |
 | `crates/opencegeljaras-cli/tests/dossier.rs` (new) | Contract tests |
 | `tests/fixtures/dossiers/` (new) | Synthetic fixtures |
 | `README.md`, `docs/architecture.md`, `docs/testing.md`, `CHANGELOG.md`, `SKILL.md` | Advertisement, last |
