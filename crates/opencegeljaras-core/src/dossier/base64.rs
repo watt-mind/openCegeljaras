@@ -12,7 +12,7 @@
 /// not be inspected as a form anyway.
 pub(crate) const MAX_PAYLOAD_BYTES: usize = 16 * 1024 * 1024;
 /// The largest accepted base64 text, in characters, after whitespace removal.
-pub(crate) const MAX_CHARACTERS: usize = MAX_PAYLOAD_BYTES * 4 / 3 + 4;
+pub(crate) const MAX_CHARACTERS: usize = MAX_PAYLOAD_BYTES.div_ceil(3) * 4;
 /// The padding character, which is required and only ever trails.
 const PAD: u8 = b'=';
 
@@ -27,9 +27,11 @@ pub(crate) enum Error {
 
 /// Append one base64 text to a buffer, dropping XML whitespace in one pass.
 pub(crate) fn absorb(text: &str, packed: &mut Vec<u8>) {
+    let room = MAX_CHARACTERS + 1 - packed.len();
     packed.extend(
         text.bytes()
-            .filter(|byte| !matches!(byte, b' ' | b'\t' | b'\r' | b'\n')),
+            .filter(|byte| !matches!(byte, b' ' | b'\t' | b'\r' | b'\n'))
+            .take(room),
     );
 }
 
@@ -69,7 +71,16 @@ pub(crate) fn decode(packed: &[u8]) -> Result<Vec<u8>, Error> {
     if !packed.len().is_multiple_of(4) {
         return Err(Error::Invalid);
     }
-    let mut decoded = Vec::with_capacity(packed.len() / 4 * 3);
+    let trailing_padding = if packed.ends_with(b"==") {
+        2
+    } else {
+        usize::from(packed.ends_with(b"="))
+    };
+    let decoded_len = packed.len() / 4 * 3 - trailing_padding;
+    if decoded_len > MAX_PAYLOAD_BYTES {
+        return Err(Error::TooLarge);
+    }
+    let mut decoded = Vec::with_capacity(decoded_len);
     let (blocks, _) = packed.as_chunks::<4>();
     let count = blocks.len();
     for (index, block) in blocks.iter().enumerate() {
@@ -84,6 +95,9 @@ pub(crate) fn decode(packed: &[u8]) -> Result<Vec<u8>, Error> {
         let mut packed_bits = 0u32;
         for byte in &block[..4 - padding] {
             packed_bits = (packed_bits << 6) | sextet(*byte).ok_or(Error::Invalid)?;
+        }
+        if packed_bits & ((1 << (padding * 2)) - 1) != 0 {
+            return Err(Error::Invalid);
         }
         packed_bits <<= 6 * padding;
         let bytes = packed_bits.to_be_bytes();
@@ -117,16 +131,25 @@ mod tests {
 
     #[test]
     fn unpadded_misplaced_and_foreign_characters_are_refused() {
-        for text in ["aGVsbG8", "a===", "=aaa", "aa=a", "aa=", "aa$a", "aaaa="] {
+        for text in [
+            "aGVsbG8", "a===", "=aaa", "aa=a", "aa=", "aa$a", "aaaa=", "aR==", "aGVsbG9=",
+        ] {
             assert_eq!(decode(&packed(text)), Err(Error::Invalid), "{text}");
         }
     }
 
     #[test]
-    fn a_text_past_the_character_limit_is_refused_before_decoding() {
-        let oversized = vec![b'A'; MAX_CHARACTERS + 1];
-        assert_eq!(decode(&oversized), Err(Error::TooLarge));
-        let at_limit = vec![b'A'; MAX_CHARACTERS - MAX_CHARACTERS % 4];
-        assert!(decode(&at_limit).is_ok());
+    fn both_the_encoded_and_decoded_lengths_are_bounded() {
+        let mut encoded = vec![b'A'; MAX_CHARACTERS + 1];
+        assert_eq!(decode(&encoded), Err(Error::TooLarge));
+        encoded.pop();
+        assert_eq!(decode(&encoded), Err(Error::TooLarge));
+        encoded[MAX_CHARACTERS - 1] = PAD;
+        assert_eq!(decode(&encoded), Err(Error::TooLarge));
+        encoded[MAX_CHARACTERS - 2] = PAD;
+        assert_eq!(
+            decode(&encoded).expect("a payload at the cap").len(),
+            MAX_PAYLOAD_BYTES
+        );
     }
 }

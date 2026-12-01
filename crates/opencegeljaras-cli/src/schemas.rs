@@ -355,7 +355,7 @@ fn audit_bundle(bundle: &Path, manifest: &SchemaManifest) -> Audit {
         problems: Vec::new(),
         closure_digests_complete: true,
         closure_verified: true,
-        dossier_closure_verified: true,
+        dossier_closure_verified: !dossier_closure.is_empty(),
         audit_failed: false,
     };
 

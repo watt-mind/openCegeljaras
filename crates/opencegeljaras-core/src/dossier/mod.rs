@@ -233,7 +233,7 @@ pub struct Inspection {
     pub signatures_present: usize,
     /// Timestamp elements at dossier level and inside documents.
     pub timestamps_present: usize,
-    /// The largest element's text content in bytes, for the validator gate.
+    /// The largest parsed text node in bytes, for the validator gate.
     pub max_text_bytes: usize,
 }
 

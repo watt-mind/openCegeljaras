@@ -52,6 +52,7 @@ fn table() -> &'static [Role] {
 /// a published build.
 fn compile(pattern: &str) -> Option<Regex> {
     RegexBuilder::new(&format!("^(?:{pattern})$"))
+        .crlf(true)
         .size_limit(PATTERN_SIZE_LIMIT)
         .build()
         .ok()
@@ -165,6 +166,12 @@ mod tests {
             assert!(!text.contains(SUFFIX_SEPARATOR), "{text}");
             let declared = format!("{text}{SUFFIX_SEPARATOR}SENTINEL-ROLE-4419");
             assert_eq!(role_for(&declared), Some(text.as_str()));
+            for newline in ['\r', '\n'] {
+                assert_eq!(
+                    role_for(&format!("{text}{SUFFIX_SEPARATOR}line{newline}break")),
+                    None
+                );
+            }
         }
     }
 

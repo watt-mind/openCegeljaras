@@ -529,6 +529,42 @@ fn documents_past_the_cap_are_cut_and_marked_truncated() {
 }
 
 #[test]
+fn totals_and_preflight_handle_facts_beyond_the_document_list() {
+    let directory = scratch("truncated-findings");
+    let form = fs::read(fixture("forms/nevfoglalasi-conforming.xml")).expect("fixture is readable");
+    let listed_form = document(
+        XML_MIME,
+        PLAIN,
+        &format!("<ds:Object>{}</ds:Object>", encode(&form)),
+    );
+    let non_form = document(XML_MIME, PLAIN, "").replace(FORM_ROLE, "synthetic attachment");
+    let last = document(XML_MIME, "", "<ds:Signature/><es:TimeStamp/>");
+    let listed = format!("{listed_form}{}{last}", non_form.repeat(255));
+    let path = written(&directory, "many.es3", &dossier(&profile(), &listed));
+    let output = run(&["dossier", "preflight", text(&path).as_str(), "--json"]);
+    assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
+    let envelope = body(&output);
+    let data = &envelope["data"];
+    assert_eq!(data["documents_truncated"], true);
+    assert_eq!(data["signatures_present"], 1);
+    assert_eq!(data["timestamps_present"], 1);
+    assert_eq!(data["preflight"]["status"], "incomplete");
+    let findings = data["findings"].as_array().expect("a finding list");
+    for code in [
+        "form_document_present",
+        "form_recognized",
+        "form_matches_procedure",
+        "transforms_supported",
+    ] {
+        let finding = findings
+            .iter()
+            .find(|finding| finding["code"] == code)
+            .expect("the rule was reported");
+        assert_eq!(finding["status"], "not_performed", "{code}");
+    }
+}
+
+#[test]
 fn the_human_report_prints_the_documented_lines_in_order() {
     let output = inspect("nevfoglalas-2026.es3", &["--show-values"]);
     assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
@@ -861,6 +897,21 @@ fn a_manifest_without_a_dossier_root_is_invalid() {
         .expect("one root");
     manifest["roots"] = json!([roots]);
     let path = written(&directory, "manifest.json", &manifest.to_string());
+
+    let verify = run(&[
+        "schemas",
+        "verify",
+        "--bundle",
+        text(&fixture("schemas/good")).as_str(),
+        "--manifest",
+        text(&path).as_str(),
+        "--json",
+    ]);
+    assert_eq!(verify.status.code(), Some(0), "{}", stderr(&verify));
+    assert_eq!(
+        body(&verify)["data"]["bundle"]["dossier_closure_verified"],
+        false
+    );
 
     let output = preflight(
         "nevfoglalas-2026-signed-shape.es3",

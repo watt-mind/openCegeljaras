@@ -218,6 +218,20 @@ fn an_inspected_payload_carries_the_form_inspect_outcome() {
 }
 
 #[test]
+fn nested_dossiers_are_never_decoded_even_with_an_xml_extension() {
+    let nested = document(
+        r#"<es:MIME-Type type="application" subtype="nldossier2" extension="xml"/>"#,
+        PLAIN,
+        &format!("<ds:Object>{}</ds:Object>", encode(FORM)),
+    );
+    let inspection = inspected(&dossier(&profile(), &nested));
+    let facts = &inspection.documents()[0];
+    assert!(facts.nested_dossier);
+    assert_eq!(facts.payload, PayloadStatus::NotXml);
+    assert!(facts.form.is_none());
+}
+
+#[test]
 fn a_title_reaches_the_facts_but_a_role_is_the_pattern_text() {
     let listed = "<es:Document><es:DocumentProfile>\
          <es:Title>Hiteles cégaláírási nyilatkozat - SENTINEL-ROLE-4419</es:Title>\
@@ -251,6 +265,17 @@ fn a_creation_date_is_reported_only_when_it_is_lexically_a_date_time() {
             reported,
             "{declared}"
         );
+    }
+}
+
+#[test]
+fn a_creation_date_is_only_reported_within_the_value_limit() {
+    const PREFIX: &str = "2026-01-01T00:00:00.";
+    for (length, reported) in [(VALUE_LIMIT, true), (VALUE_LIMIT + 1, false)] {
+        let fraction = "0".repeat(length - PREFIX.len());
+        let profile = format!("<es:CreationDate>{PREFIX}{fraction}</es:CreationDate>");
+        let inspection = inspected(&dossier(&profile, ""));
+        assert_eq!(inspection.dossier.creation_date.is_some(), reported);
     }
 }
 
@@ -318,4 +343,12 @@ fn the_dossier_profile_accepts_a_text_node_the_form_profile_refuses() {
             .code,
         Rejection::LimitExceeded
     );
+}
+
+#[test]
+fn validator_limit_is_applied_to_each_text_node() {
+    let chunk = "A".repeat(VALIDATOR_TEXT_LIMIT / 2 + 1);
+    let contents = format!("<es:TimeStamp>{chunk}<!-- boundary -->{chunk}</es:TimeStamp>");
+    let inspection = inspected(&dossier(&profile(), &contents));
+    assert!(!inspection.exceeds_validator_limit());
 }

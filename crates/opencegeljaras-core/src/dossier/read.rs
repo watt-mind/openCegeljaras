@@ -65,11 +65,26 @@ pub(crate) fn read(
             max_text_bytes,
         });
     }
-    let (documents, truncated) = documents(root);
-    let signatures = counted(root, DSIG_NAMESPACE, "Signature")
+    let mut document_nodes = child(root, NAMESPACE, "Documents")
+        .into_iter()
+        .flat_map(|container| container.children())
+        .filter(|node| node.has_tag_name((NAMESPACE, "Document")));
+    let documents: Vec<_> = document_nodes
+        .by_ref()
+        .take(DOCUMENT_LIMIT)
+        .enumerate()
+        .map(|(index, node)| document_facts(node, index))
+        .collect();
+    let mut signatures = counted(root, DSIG_NAMESPACE, "Signature")
         + documents.iter().map(|item| item.signatures).sum::<usize>();
-    let timestamps = counted(root, NAMESPACE, "TimeStamp")
+    let mut timestamps = counted(root, NAMESPACE, "TimeStamp")
         + documents.iter().map(|item| item.timestamps).sum::<usize>();
+    let mut truncated = false;
+    for node in document_nodes {
+        truncated = true;
+        signatures += counted(node, DSIG_NAMESPACE, "Signature");
+        timestamps += counted(node, NAMESPACE, "TimeStamp");
+    }
     Ok(Inspection {
         input: facts,
         root: root_facts,
@@ -122,20 +137,12 @@ fn unrecognized(status: DossierStatus) -> DossierFacts {
     }
 }
 
-/// The largest single element's text content, in bytes.
-///
-/// libxml2 accumulates one element's character data into one node, so this is
-/// what the package 4 validator's own text-node ceiling applies to.
+/// The largest parsed text node, in bytes.
 fn widest_text(tree: &Document<'_>) -> usize {
     tree.descendants()
-        .filter(Node::is_element)
-        .map(|node| {
-            node.children()
-                .filter(Node::is_text)
-                .filter_map(|child| child.text())
-                .map(str::len)
-                .sum::<usize>()
-        })
+        .filter(Node::is_text)
+        .filter_map(|node| node.text())
+        .map(str::len)
         .max()
         .unwrap_or_default()
 }
@@ -162,8 +169,7 @@ fn counted(node: Node<'_, '_>, namespace: &str, local: &str) -> usize {
 
 /// One element's base64 text with XML whitespace removed, in one pass.
 ///
-/// The text children are never concatenated into a string of their own, so a
-/// 64 MiB payload costs one buffer rather than two.
+/// Keep at most one byte past the encoded limit to detect oversized input.
 fn packed_base64(node: Node<'_, '_>) -> Vec<u8> {
     let mut packed = Vec::new();
     for text in node
@@ -172,6 +178,9 @@ fn packed_base64(node: Node<'_, '_>) -> Vec<u8> {
         .filter_map(|child| child.text())
     {
         base64::absorb(text, &mut packed);
+        if packed.len() > base64::MAX_CHARACTERS {
+            break;
+        }
     }
     packed
 }
@@ -212,8 +221,8 @@ fn profile_facts(root: Node<'_, '_>) -> DossierFacts {
         .and_then(|node| child_text(node, "E-category"))
         .and_then(|declared| enumerated(Some(&declared), &DOSSIER_CATEGORIES));
     let creation_date = profile
-        .and_then(|node| child_text(node, "CreationDate"))
-        .filter(|declared| is_date_time(declared));
+        .and_then(|node| child(node, NAMESPACE, "CreationDate"))
+        .and_then(read_creation_date);
     let identity = Identity {
         cegforma: profile.and_then(|node| identity_value(node, "Cégforma")),
         cegjegyzekszam: profile.and_then(|node| identity_value(node, "Cégjegyzékszám")),
@@ -241,17 +250,31 @@ fn identity_value(profile: Node<'_, '_>, local: &str) -> Option<String> {
     child_text(profile, local).map(|value| truncate_scalars(&value, VALUE_LIMIT))
 }
 
-/// Whether a declared string is lexically an `xs:dateTime`.
-///
-/// This is the lexical shape alone. No calendar arithmetic is performed, and
-/// nothing about the value is otherwise assumed.
+fn read_creation_date(node: Node<'_, '_>) -> Option<String> {
+    let mut date = String::new();
+    for text in node
+        .children()
+        .filter(Node::is_text)
+        .filter_map(|node| node.text())
+    {
+        if text.len() > VALUE_LIMIT - date.len() {
+            return None;
+        }
+        date.push_str(text);
+    }
+    is_date_time(&date).then_some(date)
+}
+
+/// Whether a declared string has the shape of an `xs:dateTime`.
 fn is_date_time(declared: &str) -> bool {
     let rest = declared.strip_prefix('-').unwrap_or(declared);
     let Some((date, time)) = rest.split_once('T') else {
         return false;
     };
-    let parts: Vec<&str> = date.split('-').collect();
-    let [year, month, day] = parts.as_slice() else {
+    let Some((year, month_day)) = date.split_once('-') else {
+        return false;
+    };
+    let Some((month, day)) = month_day.split_once('-') else {
         return false;
     };
     if year.len() < 4 || !digits(year) || !fixed_digits(month, 2) || !fixed_digits(day, 2) {
@@ -273,8 +296,10 @@ fn fixed_digits(text: &str, count: usize) -> bool {
 /// Whether a string is an `xs:dateTime` time with an optional zone.
 fn is_time(time: &str) -> bool {
     let (clock, zone) = split_zone(time);
-    let parts: Vec<&str> = clock.split(':').collect();
-    let [hour, minute, second] = parts.as_slice() else {
+    let Some((hour, minute_second)) = clock.split_once(':') else {
+        return false;
+    };
+    let Some((minute, second)) = minute_second.split_once(':') else {
         return false;
     };
     let (whole, fraction) = second.split_once('.').unwrap_or((second, "0"));
@@ -298,31 +323,6 @@ fn split_zone(time: &str) -> (&str, bool) {
         .split_once(':')
         .is_some_and(|(hour, minute)| fixed_digits(hour, 2) && fixed_digits(minute, 2));
     (&time[..index], valid)
-}
-
-/// The listed documents, in document order, cut at the document limit.
-fn documents(root: Node<'_, '_>) -> (Vec<DocumentFacts>, bool) {
-    let Some(container) = child(root, NAMESPACE, "Documents") else {
-        return (Vec::new(), false);
-    };
-    let mut listed = Vec::new();
-    let mut truncated = false;
-    for (index, node) in container
-        .children()
-        .filter(|child| {
-            child.is_element()
-                && child.tag_name().name() == "Document"
-                && child.tag_name().namespace() == Some(NAMESPACE)
-        })
-        .enumerate()
-    {
-        if listed.len() == DOCUMENT_LIMIT {
-            truncated = true;
-            break;
-        }
-        listed.push(document_facts(node, index));
-    }
-    (listed, truncated)
 }
 
 /// One document's declared facts and, when it applies, its payload.
@@ -433,7 +433,7 @@ fn payload_of(
     if facts.transforms != ["base64"] {
         return (PayloadStatus::TransformNotPlainBase64, None);
     }
-    if !is_xml(&facts.mime) {
+    if facts.nested_dossier || !is_xml(&facts.mime) {
         return (PayloadStatus::NotXml, None);
     }
     let packed = packed_base64(object);

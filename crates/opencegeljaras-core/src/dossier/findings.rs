@@ -204,17 +204,31 @@ const FILING_RULES: [(&str, Source); 10] = [
 fn filing_findings(inspection: &Inspection) -> Vec<Finding> {
     let dossier = &inspection.dossier;
     let documents = inspection.documents();
-    let forms: Vec<&DocumentFacts> = documents
+    let mut forms = documents
         .iter()
-        .filter(|document| document.role.is_some_and(roles::is_form_role))
-        .collect();
-    let form = (forms.len() == 1).then(|| forms[0]);
+        .filter(|document| document.role.is_some_and(roles::is_form_role));
+    let first_form = forms.next();
+    let form_present = if forms.next().is_some() {
+        FindingStatus::Failed
+    } else if inspection.documents_truncated {
+        FindingStatus::NotPerformed
+    } else {
+        holds(first_form.is_some())
+    };
+    let form = first_form.filter(|_| form_present == FindingStatus::Passed);
     let recognized = form.and_then(form_variant);
 
     let roles_known = if inspection.documents_truncated {
         FindingStatus::NotPerformed
     } else {
         holds(documents.iter().all(|document| document.role.is_some()))
+    };
+    let transforms_supported = if documents.iter().any(|document| !supported_chain(document)) {
+        FindingStatus::Failed
+    } else if inspection.documents_truncated {
+        FindingStatus::NotPerformed
+    } else {
+        FindingStatus::Passed
     };
     vec![
         finding(
@@ -236,11 +250,7 @@ fn filing_findings(inspection: &Inspection) -> Vec<Finding> {
             Source::Schema,
             holds(dossier.documents_id_fixed),
         ),
-        finding(
-            "form_document_present",
-            Source::Project,
-            holds(form.is_some()),
-        ),
+        finding("form_document_present", Source::Project, form_present),
         finding("form_recognized", Source::Form, form_recognized(form)),
         finding(
             "form_matches_procedure",
@@ -251,7 +261,7 @@ fn filing_findings(inspection: &Inspection) -> Vec<Finding> {
         finding(
             "transforms_supported",
             Source::Project,
-            holds(documents.iter().all(supported_chain)),
+            transforms_supported,
         ),
         finding(
             "signature_present",
@@ -361,6 +371,10 @@ fn detail(code: &str, status: FindingStatus) -> &'static str {
         ("documents_id", _) => "the documents container does not carry the fixed identifier",
         ("form_document_present", FindingStatus::Passed) => {
             "exactly one document carries the application-form role"
+        }
+        ("form_document_present", FindingStatus::NotPerformed)
+        | ("transforms_supported", FindingStatus::NotPerformed) => {
+            "the document list was cut at the document limit"
         }
         ("form_document_present", _) => {
             "the application-form role is carried by no document or by several"

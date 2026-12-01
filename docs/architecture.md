@@ -199,6 +199,7 @@ Each finding's `detail` is one of these fixed strings:
 | `documents_id` | `failed` | the documents container does not carry the fixed identifier |
 | `form_document_present` | `passed` | exactly one document carries the application-form role |
 | `form_document_present` | `failed` | the application-form role is carried by no document or by several |
+| `form_document_present` | `not_performed` | the document list was cut at the document limit |
 | `form_recognized` | `passed` | the form document is a recognised 2026 company form |
 | `form_recognized` | `failed` | the form document is not a recognised 2026 company form |
 | `form_recognized` | `not_performed` | no inspected form payload was available |
@@ -211,6 +212,7 @@ Each finding's `detail` is one of these fixed strings:
 | `document_roles_known` | `not_performed` | the document list was cut at the document limit |
 | `transforms_supported` | `passed` | every transform chain is one the specification defines |
 | `transforms_supported` | `failed` | a transform chain is not one the specification defines |
+| `transforms_supported` | `not_performed` | the document list was cut at the document limit |
 | `signature_present` | `passed` | at least one signature element is present; validity was not assessed |
 | `signature_present` | `failed` | no signature element is present |
 | `timestamp_present` | `passed` | at least one timestamp element is present; validity was not assessed |
