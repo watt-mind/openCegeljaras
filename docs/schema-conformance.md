@@ -38,7 +38,25 @@ Evidence gathered on 2026-09-10 from the development server:
   violation is one stderr line of the form
   `PATH:LINE: element NAME: Schemas validity error : MESSAGE`, and
   `xmllint --version` prints `xmllint: using libxml version 20914` on
-  stderr. These formats are established for 2.9.14 only.
+  stderr. These formats were first established for 2.9.14.
+- On **2026-12-01** the macOS system `/usr/bin/xmllint` (libxml2 2.9.13,
+  version line `20913`) was run against a digest-verified mirror. It
+  validated `nevfoglalasi-conforming.xml` at exit 0, and printed byte-for-byte
+  the 2.9.14 line format, at exit 3, for the bad registry number and for four
+  other synthetic fixtures covering facet, required-attribute,
+  disallowed-attribute and unexpected-element violations. A malformed
+  document exits 1. A schema whose `xs:import` names an absolute location
+  under `--nonet` prints all three incomplete-graph markers and still exits
+  0, exactly as 2.9.14 does. The lower bound was therefore lowered to 2.9.13.
+  Releases before 2.9.13 were not checked.
+- The same day Homebrew's libxml2 2.15.4 (`21504`) was run on the same
+  inputs. Its exit codes for conforming and nonconforming documents match,
+  but a validity error reads `PATH:LINE: Schemas validity error : MESSAGE`
+  without the `element NAME` part, a skipped location is reported as
+  `I/O warning : failed to load ...` instead of `failed to load external
+  entity`, a malformed document exits 4, and a schema that fails to load
+  exits 5. The finding parser and the incomplete-graph check would both
+  silently degrade there, so the upper bound stays below 2.13.
 - The Python `xmlschema` 4.3.2 package, an independent implementation,
   loads the same form graph and agrees with xmllint on a hand-built
   minimal name-reservation instance (conforming) and on the same instance
@@ -262,12 +280,14 @@ Behaviour, in order:
 3. Locate the validator: `--xmllint EXE` if given, else the first `xmllint`
    on `PATH`. Canonicalise it. Run it with `--version`, read the
    `using libxml version N` line from stderr, and require
-   `20914 <= N < 21300`; the upper bound exists because later libxml2
-   releases changed xmllint's message formats and must be re-checked before
-   the ceiling is raised. Missing executable, failed spawn, unparseable
-   version, or a version outside the range: exit 5,
+   `20913 <= N < 21300`; the upper bound exists because later libxml2
+   releases changed xmllint's message formats (see the 2026-12-01 evidence
+   above) and the parser must be extended before the ceiling is raised.
+   Missing executable, failed spawn, unparseable version, or a version
+   outside the range: exit 5,
    `error.code = "validator_unavailable"`, with `validator.version` when it
-   was read.
+   was read. The message names the supported range and `--xmllint EXE`, and
+   the text report repeats it under the `validator:` line.
 4. Create a private temporary directory (`tempfile` 3.27, MIT OR
    Apache-2.0, MSRV 1.63) and write the bytes from step 1 into it as
    `document.xml`. The validator therefore reads exactly the bytes the
@@ -476,7 +496,7 @@ review, not a CI gate.
   bundle is the operator's own copy; the tool verifies it against pinned
   public digests and reads it locally.
 - **Validator choice.** External libxml2 through `xmllint`, versions
-  2.9.14 up to but excluding 2.13, with the alternatives and their costs
+  2.9.13 up to but excluding 2.13, with the alternatives and their costs
   recorded above.
 
 ## Unresolved questions
@@ -484,11 +504,13 @@ review, not a CI gate.
 - Whether the authority publishes schema updates without changing file
   names; the pinned digests would then fail verification, which is the
   intended fail-closed behaviour, and re-pinning is a maintainer action.
-- libxml2 2.13 and later changed xmllint's diagnostic formatting; the
-  version line and violation line formats must be re-established before
-  the version ceiling is raised.
-- macOS ships an older system xmllint; real-validator tests are ignored
-  off Linux, and the adapter's out-of-range path is what runs there.
+- libxml2 2.13 and later changed xmllint's diagnostic formatting (no
+  element name on violation lines, a different skipped-import warning,
+  different exit codes for parse and schema-load failures); supporting it
+  needs a second line parser and marker set before the ceiling is raised.
+- The macOS system xmllint (2.9.13) is supported; the launcher-based fake
+  validator tests still run only on Linux, and the real-validator test is
+  `#[ignore]` on every platform.
 - Bundle directories whose canonical path contains `#`, `?`, or `%` may
   confuse libxml2's URI-based relative import resolution; package 4 must
   test one such directory and either handle or reject it with

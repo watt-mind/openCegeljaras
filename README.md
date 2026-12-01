@@ -100,9 +100,14 @@ writes, or modifies anything.
 ## Checking XSD conformance
 
 `form validate PATH --bundle DIR` inspects the file, verifies the bundle, and
-then runs one `xmllint` from libxml2 2.9.14 up to but excluding 2.13, which you
+then runs one `xmllint` from libxml2 2.9.13 up to but excluding 2.13, which you
 install yourself: `--xmllint EXE` names it, otherwise the first one on `PATH`
-is used. The bytes the inspector accepted are copied into a private temporary
+is used. On macOS the system `/usr/bin/xmllint` (libxml2 2.9.13) works as is.
+Homebrew's `libxml2` is 2.13 or later and is refused, because its diagnostic
+formats differ; a refused or missing validator exits 5 with
+`validator_unavailable`, the version read in `data.validator.version`, and the
+supported range in the message. On Linux, use the distribution's libxml2 2.9.x
+to 2.12.x package. The bytes the inspector accepted are copied into a private temporary
 directory as `document.xml`, and the validator is spawned once there with a
 cleared environment and exactly `--nonet --noout --schema ROOT document.xml`.
 Nothing the document names is ever resolved and no catalog is used.

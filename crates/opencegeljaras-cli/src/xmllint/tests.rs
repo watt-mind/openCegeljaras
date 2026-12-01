@@ -94,6 +94,8 @@ mod mechanics {
     use super::*;
     use std::time::Duration;
 
+    /// The version the fake validator reports unless a case overrides it.
+    const FAKE_DEFAULT_VERSION: u32 = 20914;
     /// A generous timeout for a case that is expected to finish at once.
     const PROMPT: Duration = Duration::from_secs(30);
     /// A timeout short enough to reach while a child is still working.
@@ -115,11 +117,11 @@ mod mechanics {
     fn the_lowest_established_version_is_accepted() {
         let (_, outcome) = run_case(
             "version-low",
-            "version=xmllint: using libxml version 20914\nexit=0\n",
+            "version=xmllint: using libxml version 20913\nexit=0\n",
             PROMPT,
         );
         assert_eq!(
-            outcome.expect("20914 is supported").version,
+            outcome.expect("20913 is supported").version,
             MIN_LIBXML_VERSION
         );
     }
@@ -128,13 +130,13 @@ mod mechanics {
     fn one_below_the_lowest_established_version_is_refused() {
         let (_, outcome) = run_case(
             "version-too-low",
-            "version=xmllint: using libxml version 20913\n",
+            "version=xmllint: using libxml version 20912\n",
             PROMPT,
         );
         assert_eq!(
             outcome.err(),
             Some(AdapterError::Unavailable {
-                version: Some(20913)
+                version: Some(20912)
             })
         );
     }
@@ -252,7 +254,7 @@ mod mechanics {
             assert_eq!(
                 outcome.err(),
                 Some(AdapterError::Failed {
-                    version: Some(MIN_LIBXML_VERSION),
+                    version: Some(FAKE_DEFAULT_VERSION),
                     exit_code: Some(code),
                 })
             );
@@ -265,7 +267,7 @@ mod mechanics {
         assert_eq!(
             outcome.err(),
             Some(AdapterError::Failed {
-                version: Some(MIN_LIBXML_VERSION),
+                version: Some(FAKE_DEFAULT_VERSION),
                 exit_code: None,
             })
         );
@@ -277,7 +279,7 @@ mod mechanics {
         assert_eq!(
             outcome.err(),
             Some(AdapterError::Failed {
-                version: Some(MIN_LIBXML_VERSION),
+                version: Some(FAKE_DEFAULT_VERSION),
                 exit_code: None,
             })
         );
@@ -323,7 +325,7 @@ mod mechanics {
                 assert_eq!(
                     outcome.err(),
                     Some(AdapterError::Failed {
-                        version: Some(MIN_LIBXML_VERSION),
+                        version: Some(FAKE_DEFAULT_VERSION),
                         exit_code: Some(code),
                     }),
                     "{name} at exit {code}"
