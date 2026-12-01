@@ -27,6 +27,9 @@ pub enum RuleCode {
     MustBeTrue,
     RovatNotForCegforma,
     SectionEmpty,
+    BelowStatutoryMinimum,
+    CapitalMismatch,
+    SingleEntryExpected,
 }
 
 impl RuleCode {
@@ -48,6 +51,13 @@ impl RuleCode {
             Self::MustBeTrue => "may only be true or omitted",
             Self::RovatNotForCegforma => "is not a rovat of the given cegforma",
             Self::SectionEmpty => "is present but contains no supported rovat",
+            Self::BelowStatutoryMinimum => {
+                "is below the statutory minimum (Ptk. 3:161. §: 100 000 Ft per contribution, 3 000 000 Ft in total)"
+            }
+            Self::CapitalMismatch => {
+                "the members' contributions do not add up to the registered capital (Ptk. 3:161. § (4))"
+            }
+            Self::SingleEntryExpected => "must contain exactly one entry in a founding request",
         }
     }
 }
@@ -169,6 +179,27 @@ pub fn is_email(text: &str) -> bool {
 #[must_use]
 pub fn is_country(text: &str) -> bool {
     text.len() == 2 && text.bytes().all(|byte| byte.is_ascii_uppercase())
+}
+
+/// `pn:Pénznem`: `[A-Z]{3}`.
+#[must_use]
+pub fn is_currency(text: &str) -> bool {
+    text.len() == 3 && text.bytes().all(|byte| byte.is_ascii_uppercase())
+}
+
+/// An `xs:anyURI` kept narrow: an `http` or `https` address of printable
+/// ASCII with no space, quote, angle bracket, or backslash.
+#[must_use]
+pub fn is_web_address(text: &str) -> bool {
+    let rest = text
+        .strip_prefix("https://")
+        .or_else(|| text.strip_prefix("http://"));
+    rest.is_some_and(|rest| {
+        !rest.is_empty()
+            && text
+                .bytes()
+                .all(|byte| byte.is_ascii_graphic() && !b"\"<>\\`{}|^".contains(&byte))
+    })
 }
 
 /// `aj:AdóazonosítóJel`: `8\d{9}`.

@@ -62,12 +62,15 @@ residence). `Cégmutató` supports `CégAzonosító` with an optional
 `Cégjegyzékszám`, `EUID` or `NincsEUID`, `Név`, `TagoltCím`, and an optional
 `Adószám`.
 
-Out of scope, and refused as unknown keys: the registration and
-name-reservation variants, every other rovat, `AláíróTanúsítvány`,
+Out of scope, and refused as unknown keys: the name-reservation variant,
+every other rovat, `AláíróTanúsítvány`,
 `KézbesítésiMegbízott`, `KiskorúKépviselője`, foreign registry identifiers
 in `CégAzonosító`, signing, dossier (e-akta) assembly, fee payment, and
 submission. Legal sufficiency of the content, the attachment list, and the
 relation between rovat entries and the current registry are the attorney's.
+
+The registration (founding) variant, `"form": "cegbejegyzesi_kerelem"`,
+has its own contract: [Kft founding](form-create-founding.md).
 
 ## Spec format
 

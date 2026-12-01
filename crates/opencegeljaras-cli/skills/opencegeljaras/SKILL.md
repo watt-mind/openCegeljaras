@@ -1,6 +1,6 @@
 ---
 name: opencegeljaras
-description: Discover the capabilities and reference sources of the openCegeljaras development scaffold for Hungarian electronic company-court filings, recognise the format of a local company-form XML file, list its fields as stable paths or compare two forms field by field, write a change-registration form XML from a JSON spec, check a local mirror of the pinned official schemas against its digests, and check one form's XSD conformance against that verified mirror.
+description: Discover the capabilities and reference sources of the openCegeljaras development scaffold for Hungarian electronic company-court filings, recognise the format of a local company-form XML file, list its fields as stable paths or compare two forms field by field, write a change-registration or Kft founding form XML from a JSON spec, check a local mirror of the pinned official schemas against its digests, and check one form's XSD conformance against that verified mirror.
 ---
 
 # openCegeljaras
@@ -99,6 +99,19 @@ That is **not** XSD validation, **not** signing, and **not** filing:
 against a verified bundle, review with the attorney (for example `form fields
 --show-values` when they ask to see values), and the authority's own XML check
 before signing. The spec and the output contain personal and company data.
+
+## Creating a Kft founding form
+
+The same command writes a registration request when the spec says
+`"form": "cegbejegyzesi_kerelem"`; `docs/form-create-founding.md` has the
+format and `tests/fixtures/create/cegbejegyzes-minta-kft.json` an example.
+Only `cegforma` `"09"` (Kft.) is accepted. Every member needs a cash
+`torzsbetet` in forints; they must add up to the single rovat 11 amount, at
+least 100 000 Ft each and 3 000 000 Ft in total, or exit 4 reports
+`below_statutory_minimum` or `capital_mismatch`. Do not choose ÁFA points,
+TEÁOR codes, fee amounts, or attachments for the attorney. The
+template-contract XML, legal-person members, and in-kind contributions are
+not supported.
 
 ## Checking a schema bundle
 

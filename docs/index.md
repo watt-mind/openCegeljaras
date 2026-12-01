@@ -12,6 +12,8 @@
   and field-level comparison of two forms.
 - [Form creation](form-create.md): contract for writing a change-registration
   form from a JSON spec.
+- [Form creation: Kft founding](form-create-founding.md): the registration
+  request variant of `form create` for a Kft founded by its members.
 - [Dossier preflight](dossier-preflight.md): contract for dossier
   inspection and deterministic preflight findings.
 - [Testing](testing.md): checks and synthetic fixture requirements.

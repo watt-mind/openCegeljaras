@@ -72,7 +72,8 @@ enum FormCommand {
     Fields(FieldsArgs),
     /// Compare two recognised local form files field by field.
     Diff(DiffArgs),
-    /// Write one change-registration form from a JSON spec. Not validation.
+    /// Write one change-registration or Kft founding form from a JSON spec.
+    /// Not validation.
     Create(CreateArgs),
 }
 

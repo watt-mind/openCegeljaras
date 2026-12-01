@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<n:Nyomtatvány
+    xmlns:n="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101#"
+    xmlns:ck="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegbejegyzesiKerelem-20260101#"
+    xmlns:nev="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/common/simple/nev-20210101#"
+    xmlns:tc="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/common/complex/tagoltCim-20210101#"
+    xmlns:melleklet="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/adatlap/mellekletek-20210101#"
+    xmlns:afa="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/adatlap/afaNyilatkozat-20240101#"
+    xmlns:jka="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/adatlap/jogiKepviseloAdatai-20210101#"
+    xmlns:email="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/common/simple/email-20221001#"
+    xmlns:r1="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/altalanosAdatok/cegforma-20260101#"
+    xmlns:r2="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/altalanosAdatok/cegnev-20210101#"
+    xmlns:r5="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/altalanosAdatok/cegSzekhelye-20210101#"
+    xmlns:r8="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/altalanosAdatok/alapitoOkiratKelte-20210101#"
+    xmlns:r9="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/altalanosAdatok/cegTevekenysegiKore-20250101#"
+    xmlns:teaor="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/common/basic/teaor25-20250101#"
+    xmlns:r11="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/altalanosAdatok/jegyzettToke-20221001#"
+    xmlns:pn="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/common/basic/penznem-20210101#"
+    xmlns:r13="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/altalanosAdatok/kepviseletreJogosultak-20230820#"
+    xmlns:r45="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/altalanosAdatok/elektronikusElerhetoseg-20221001#"
+    xmlns:r0109="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegformatolFuggoAdatok/kftTagokAdatai-20230820#"
+    xmlns:tisztseg="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/common/complex/tisztseg-20210101#"
+    xmlns:tsz="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/common/simple/termeszetesSzemely-20230820#"
+    xmlns:szm="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/common/complex/szemelymutato-20210101#"
+    xmlns:anev="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/common/simple/anyjaNeve-20210101#"
+    xmlns:aj="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/common/basic/adoazonositoJel-20210101#"
+    xmlns:jv="http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/common/basic/jogviszony-20210101#">
+  <ck:CégbejegyzésiKérelem Cégforma="09">
+    <ck:Adatlap>
+      <ck:KérelmezőAdatai>
+        <nev:Név>Minta Alapító Kft.</nev:Név>
+        <tc:TagoltCím>
+          <tc:Irsz>1011</tc:Irsz>
+          <tc:Hely>Budapest</tc:Hely>
+          <tc:Terület>Minta</tc:Terület>
+          <tc:Jelleg>utca</tc:Jelleg>
+          <tc:Hsz>1</tc:Hsz>
+        </tc:TagoltCím>
+      </ck:KérelmezőAdatai>
+      <ck:EljárásAdatai>
+        <ck:Szerződésminta>igen</ck:Szerződésminta>
+      </ck:EljárásAdatai>
+      <melleklet:Mellékletek>
+        <melleklet:Melléklet>
+          <melleklet:Megnevezés>Társasági szerződés (szerződésminta)</melleklet:Megnevezés>
+        </melleklet:Melléklet>
+        <melleklet:Melléklet>
+          <melleklet:Megnevezés>Ügyvezetők elfogadó nyilatkozata</melleklet:Megnevezés>
+        </melleklet:Melléklet>
+        <melleklet:Melléklet>
+          <melleklet:Megnevezés>Ügyvezetők aláírás-mintája</melleklet:Megnevezés>
+        </melleklet:Melléklet>
+        <melleklet:Melléklet>
+          <melleklet:Megnevezés>Székhelyhasználati jogosultságot igazoló okirat</melleklet:Megnevezés>
+        </melleklet:Melléklet>
+        <melleklet:Melléklet>
+          <melleklet:Megnevezés>Tagjegyzék</melleklet:Megnevezés>
+        </melleklet:Melléklet>
+        <melleklet:Melléklet>
+          <melleklet:Megnevezés>Meghatalmazás</melleklet:Megnevezés>
+        </melleklet:Melléklet>
+      </melleklet:Mellékletek>
+      <afa:ÁfaNyilatkozat>
+      </afa:ÁfaNyilatkozat>
+      <jka:JogiKépviselőAdatai>
+        <nev:Név>Dr. Minta Ügyvéd</nev:Név>
+        <tc:TagoltCím>
+          <tc:Irsz>1012</tc:Irsz>
+          <tc:Hely>Budapest</tc:Hely>
+          <tc:Terület>Példa</tc:Terület>
+          <tc:Jelleg>tér</tc:Jelleg>
+          <tc:Hsz>2</tc:Hsz>
+        </tc:TagoltCím>
+        <email:E-mail>ugyved@example.com</email:E-mail>
+        <jka:KamaraiAzonosítóSzám>00000000</jka:KamaraiAzonosítóSzám>
+      </jka:JogiKépviselőAdatai>
+    </ck:Adatlap>
+    <ck:ÁltalánosAdatok>
+      <r1:Cégforma rovat="1" fejléc="A választott cégforma">
+        <r1:CégformaMegnevezés>09 Korlátolt felelősségű társaság</r1:CégformaMegnevezés>
+      </r1:Cégforma>
+      <r2:Cégnév rovat="2" fejléc="A cég elnevezése">
+        <r2:Alrovat>
+          <nev:Név>Minta Alapító Korlátolt Felelősségű Társaság</nev:Név>
+        </r2:Alrovat>
+      </r2:Cégnév>
+      <r5:CégSzékhelye rovat="5" fejléc="A cég székhelye">
+        <r5:Alrovat>
+          <tc:TagoltCím>
+            <tc:Irsz>1011</tc:Irsz>
+            <tc:Hely>Budapest</tc:Hely>
+            <tc:Terület>Minta</tc:Terület>
+            <tc:Jelleg>utca</tc:Jelleg>
+            <tc:Hsz>1</tc:Hsz>
+          </tc:TagoltCím>
+        </r5:Alrovat>
+      </r5:CégSzékhelye>
+      <r8:AlapítóOkiratKelte rovat="8" fejléc="A létesítő okirat kelte">
+        <r8:Alrovat>
+          <r8:OkiratDátuma>2026-12-01</r8:OkiratDátuma>
+        </r8:Alrovat>
+      </r8:AlapítóOkiratKelte>
+      <r9:CégTevékenységiKöre rovat="9" fejléc="A cég tevékenysége">
+        <r9:Alrovat1>
+          <teaor:TEÁOR25>6210</teaor:TEÁOR25>
+          <r9:TevékenységiKörMegnevezés>Számítógépes programozás</r9:TevékenységiKörMegnevezés>
+          <r9:Főtevékenység>igen</r9:Főtevékenység>
+        </r9:Alrovat1>
+        <r9:Alrovat>
+          <teaor:TEÁOR25>6220</teaor:TEÁOR25>
+          <r9:TevékenységiKörMegnevezés>Információtechnológiai szaktanácsadás, számítógép-üzemeltetés</r9:TevékenységiKörMegnevezés>
+          <r9:Főtevékenység>nem</r9:Főtevékenység>
+        </r9:Alrovat>
+        <r9:Alrovat>
+          <teaor:TEÁOR25>7020</teaor:TEÁOR25>
+          <r9:TevékenységiKörMegnevezés>Üzletviteli, egyéb vezetői tanácsadás</r9:TevékenységiKörMegnevezés>
+          <r9:Főtevékenység>nem</r9:Főtevékenység>
+        </r9:Alrovat>
+      </r9:CégTevékenységiKöre>
+      <r11:JegyzettTőke rovat="11" fejléc="A cég jegyzett tőkéje">
+        <r11:Alrovat>
+          <r11:Összeg>3000000</r11:Összeg>
+          <pn:Pénznem>HUF</pn:Pénznem>
+        </r11:Alrovat>
+      </r11:JegyzettTőke>
+      <r13:KépviseletreJogosultak rovat="13" fejléc="A képviseletre jogosult(ak) adatai">
+        <r13:Alrovat>
+          <r13:KépviseletMódja>önálló</r13:KépviseletMódja>
+          <tisztseg:Tisztség>
+            <tisztseg:VezetőTisztségviselő>ügyvezető</tisztseg:VezetőTisztségviselő>
+          </tisztseg:Tisztség>
+          <tsz:TermészetesSzemély>
+            <szm:Személymutató>
+              <nev:Név>Minta Péter</nev:Név>
+              <szm:SzületésiIdő>1980-01-01</szm:SzületésiIdő>
+              <anev:AnyjaNeve>Minta Mária</anev:AnyjaNeve>
+              <aj:AdóazonosítóJel>8000000000</aj:AdóazonosítóJel>
+              <szm:Lakóhely>
+                <tc:TagoltCím>
+                  <tc:Irsz>1013</tc:Irsz>
+                  <tc:Hely>Budapest</tc:Hely>
+                  <tc:Terület>Minta</tc:Terület>
+                  <tc:Jelleg>köz</tc:Jelleg>
+                  <tc:Hsz>3</tc:Hsz>
+                </tc:TagoltCím>
+              </szm:Lakóhely>
+            </szm:Személymutató>
+          </tsz:TermészetesSzemély>
+          <jv:Jogviszony>
+            <jv:Kezdete>2026-12-01</jv:Kezdete>
+          </jv:Jogviszony>
+        </r13:Alrovat>
+        <r13:Alrovat>
+          <r13:KépviseletMódja>önálló</r13:KépviseletMódja>
+          <tisztseg:Tisztség>
+            <tisztseg:VezetőTisztségviselő>ügyvezető</tisztseg:VezetőTisztségviselő>
+          </tisztseg:Tisztség>
+          <tsz:TermészetesSzemély>
+            <szm:Személymutató>
+              <nev:Név>Példa Anna</nev:Név>
+              <szm:SzületésiIdő>1990-12-31</szm:SzületésiIdő>
+              <anev:AnyjaNeve>Példa Éva</anev:AnyjaNeve>
+              <aj:AdóazonosítóJel>8999999999</aj:AdóazonosítóJel>
+              <szm:Lakóhely>
+                <tc:TagoltCím>
+                  <tc:Irsz>9999</tc:Irsz>
+                  <tc:Hely>Mintaváros</tc:Hely>
+                  <tc:Terület>Példa</tc:Terület>
+                  <tc:Jelleg>út</tc:Jelleg>
+                  <tc:Hsz>9</tc:Hsz>
+                </tc:TagoltCím>
+              </szm:Lakóhely>
+            </szm:Személymutató>
+          </tsz:TermészetesSzemély>
+          <jv:Jogviszony>
+            <jv:Kezdete>2026-12-01</jv:Kezdete>
+          </jv:Jogviszony>
+        </r13:Alrovat>
+      </r13:KépviseletreJogosultak>
+      <r45:ElektronikusElérhetőség rovat="45" fejléc="A cég elektronikus elérhetősége">
+        <r45:Alrovat>
+          <r45:ElektronikusKézbesítésiCím>info@example.com</r45:ElektronikusKézbesítésiCím>
+        </r45:Alrovat>
+      </r45:ElektronikusElérhetőség>
+    </ck:ÁltalánosAdatok>
+    <ck:CégformátólFüggőAdatok>
+      <r0109:KftTagokAdatai rovat="1(09)" fejléc="A tag(ok) adatai">
+        <r0109:Alrovat>
+          <tsz:TermészetesSzemély>
+            <szm:Személymutató>
+              <nev:Név>Minta Péter</nev:Név>
+              <szm:SzületésiIdő>1980-01-01</szm:SzületésiIdő>
+              <anev:AnyjaNeve>Minta Mária</anev:AnyjaNeve>
+              <aj:AdóazonosítóJel>8000000000</aj:AdóazonosítóJel>
+              <szm:Lakóhely>
+                <tc:TagoltCím>
+                  <tc:Irsz>1013</tc:Irsz>
+                  <tc:Hely>Budapest</tc:Hely>
+                  <tc:Terület>Minta</tc:Terület>
+                  <tc:Jelleg>köz</tc:Jelleg>
+                  <tc:Hsz>3</tc:Hsz>
+                </tc:TagoltCím>
+              </szm:Lakóhely>
+            </szm:Személymutató>
+          </tsz:TermészetesSzemély>
+          <jv:Jogviszony>
+            <jv:Kezdete>2026-12-01</jv:Kezdete>
+          </jv:Jogviszony>
+        </r0109:Alrovat>
+        <r0109:Alrovat>
+          <tsz:TermészetesSzemély>
+            <szm:Személymutató>
+              <nev:Név>Példa Anna</nev:Név>
+              <szm:SzületésiIdő>1990-12-31</szm:SzületésiIdő>
+              <anev:AnyjaNeve>Példa Éva</anev:AnyjaNeve>
+              <aj:AdóazonosítóJel>8999999999</aj:AdóazonosítóJel>
+              <szm:Lakóhely>
+                <tc:TagoltCím>
+                  <tc:Irsz>9999</tc:Irsz>
+                  <tc:Hely>Mintaváros</tc:Hely>
+                  <tc:Terület>Példa</tc:Terület>
+                  <tc:Jelleg>út</tc:Jelleg>
+                  <tc:Hsz>9</tc:Hsz>
+                </tc:TagoltCím>
+              </szm:Lakóhely>
+            </szm:Személymutató>
+          </tsz:TermészetesSzemély>
+          <jv:Jogviszony>
+            <jv:Kezdete>2026-12-01</jv:Kezdete>
+          </jv:Jogviszony>
+        </r0109:Alrovat>
+      </r0109:KftTagokAdatai>
+    </ck:CégformátólFüggőAdatok>
+  </ck:CégbejegyzésiKérelem>
+</n:Nyomtatvány>

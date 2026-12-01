@@ -83,7 +83,9 @@ calling its existing `create` command with a different filename.
 
 The [form creation contract](form-create.md) covers the first slice, `form
 create` for the change-registration variant with the Adatlap and rovat 2, 5,
-13, and 1(09). `dossier plan` and `--profile` remain proposals.
+13, and 1(09); the [Kft founding contract](form-create-founding.md) adds
+the registration request for a Kft founded on the contract template.
+`dossier plan` and `--profile` remain proposals.
 
 Gate: schema-valid deterministic output, no-clobber writes, round trips,
 reviewable field diffs, independent vendor interoperability, and synthetic

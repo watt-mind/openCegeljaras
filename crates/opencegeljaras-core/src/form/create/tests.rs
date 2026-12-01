@@ -423,7 +423,7 @@ fn unsupported_versions_and_forms_are_refused() {
         "unsupported spec_version or form"
     );
     let mut spec = minimal();
-    spec["form"] = json!("cegbejegyzesi_kerelem");
+    spec["form"] = json!("nevfoglalasi_kerelem");
     assert_eq!(
         invalid(&serde_json::to_vec(&spec).expect("serialises")),
         "unsupported spec_version or form"

@@ -9,9 +9,7 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
 use clap::Args;
-use opencegeljaras_core::form::create::{
-    self, CREATE_NOTICE, CreateError, Created, SPEC_LIMIT, VARIANT,
-};
+use opencegeljaras_core::form::create::{self, CREATE_NOTICE, CreateError, Created, SPEC_LIMIT};
 use serde_json::{Value, json};
 
 use crate::output::{CommandError, CommandResult, failure, output, success, write_diagnostic};
@@ -119,9 +117,9 @@ fn run(args: &CreateArgs) -> Result<(Created, Option<Value>), Refusal> {
 fn created_data(created: &Created) -> Value {
     json!({
         "form": {
-            "variant": VARIANT,
+            "variant": created.variant,
             "wrapper_namespace": create::wrapper_namespace(),
-            "variant_namespace": create::variant_namespace(),
+            "variant_namespace": created.variant_namespace,
         },
         "output": { "bytes": created.xml.len(), "sha256": created.sha256 },
         "sections": created.sections,
@@ -231,7 +229,8 @@ fn human_report(data: &Value) -> String {
         .map(|list| list.iter().filter_map(Value::as_str).collect())
         .unwrap_or_default();
     format!(
-        "created: {VARIANT}\nbytes: {}\nsha256: {}\nsections: {}\nspec rules: passed\nxsd conformance: not performed\nverification: not performed\nsubmission: not performed\n",
+        "created: {}\nbytes: {}\nsha256: {}\nsections: {}\nspec rules: passed\nxsd conformance: not performed\nverification: not performed\nsubmission: not performed\n",
+        data["form"]["variant"].as_str().unwrap_or_default(),
         data["output"]["bytes"],
         data["output"]["sha256"].as_str().unwrap_or_default(),
         sections.join(", "),

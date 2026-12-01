@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `form create` writes the registration request (cégbejegyzési kérelem) for
+  a Kft founded by its members when the spec's `form` is
+  `cegbejegyzesi_kerelem`: Adatlap with applicant, ÁFA statement, optional
+  fees, procedure data, attachments, and attorney; rovat 1, 2, 5, 8, 9
+  (TEÁOR'25), 11, 13, 45, and 1(09). Contributions are checked against
+  rovat 11 and the Ptk. 3:161. § minimums. Two synthetic golden forms, both
+  accepted by `xmllint` against a verified mirror on 2026-12-01.
 - Reviewed contract and implementation of `form create`, the first
   preparation operation: a strict JSON spec for the change-registration
   variant (Adatlap, rovat 2, 5, 13, and 1(09) with `alrovat` attributes and

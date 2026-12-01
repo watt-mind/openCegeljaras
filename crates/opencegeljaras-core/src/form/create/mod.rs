@@ -1,4 +1,5 @@
-//! Deterministic creation of one change-registration form from a JSON spec.
+//! Deterministic creation of one change-registration or registration
+//! (founding) form from a JSON spec; the spec's `form` key picks the variant.
 //!
 //! The spec is parsed strictly, every value is checked against the facets
 //! the pinned 2026 schemas impose on the element it becomes, and only then is
@@ -6,6 +7,7 @@
 //! process work. Its output is not XSD-validated, not signed, and not filed.
 
 mod build;
+mod founding;
 mod parties;
 mod rules;
 mod spec;
@@ -24,8 +26,12 @@ use build::Builder;
 use rules::Findings;
 use xml::{Element, Ns};
 
-/// The only supported form variant.
+/// The change-registration variant name used in the spec's `form` key.
 pub const VARIANT: &str = "valtozasbejegyzesi_kerelem";
+/// The registration (founding) variant name used in the spec's `form` key.
+pub const FOUNDING_VARIANT: &str = founding::VARIANT;
+/// Every supported variant name.
+pub const VARIANTS: &[&str] = &[FOUNDING_VARIANT, VARIANT];
 /// The largest accepted spec in bytes.
 pub const SPEC_LIMIT: u64 = 1024 * 1024;
 /// The fixed notice attached to every created form.
@@ -40,6 +46,10 @@ const CEGFORMA: &[&str] = &[
 /// A created form.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Created {
+    /// The variant written, one of [`VARIANTS`].
+    pub variant: &'static str,
+    /// The variant namespace URI.
+    pub variant_namespace: String,
     /// The complete UTF-8 document.
     pub xml: String,
     /// Lowercase hex SHA-256 of `xml`.
@@ -66,12 +76,6 @@ pub struct SpecError {
     pub line: usize,
     pub column: usize,
     pub reason: String,
-}
-
-/// The variant namespace URI.
-#[must_use]
-pub fn variant_namespace() -> String {
-    Ns::Vk.uri()
 }
 
 /// The wrapper namespace URI.
@@ -104,20 +108,24 @@ fn reason(error: &serde_json::Error) -> String {
 /// [`CreateError::Invalid`] when the bytes are not a spec of the supported
 /// shape; [`CreateError::Nonconformant`] when any value breaks a rule.
 pub fn create(bytes: &[u8]) -> Result<Created, CreateError> {
-    let spec: spec::Spec = serde_json::from_slice(bytes).map_err(|error| {
-        CreateError::Invalid(SpecError {
-            line: error.line(),
-            column: error.column(),
-            reason: reason(&error),
-        })
-    })?;
-    if spec.spec_version != SPEC_VERSION || spec.form != VARIANT {
-        return Err(CreateError::Invalid(SpecError {
-            line: 0,
-            column: 0,
-            reason: String::from("unsupported spec_version or form"),
-        }));
+    if form_name(bytes).as_deref() == Some(FOUNDING_VARIANT) {
+        let spec: founding::spec::FoundingSpec = parse(bytes)?;
+        if spec.form != FOUNDING_VARIANT {
+            return Err(unsupported());
+        }
+        check_version(spec.spec_version)?;
+        let mut builder = Builder {
+            findings: Findings::default(),
+        };
+        let kerelem = founding::build(&mut builder, spec);
+        return finish(builder, FOUNDING_VARIANT, Ns::Ck, kerelem);
     }
+
+    let spec: spec::Spec = parse(bytes)?;
+    if spec.form != VARIANT {
+        return Err(unsupported());
+    }
+    check_version(spec.spec_version)?;
 
     let mut builder = Builder {
         findings: Findings::default(),
@@ -131,29 +139,76 @@ pub fn create(bytes: &[u8]) -> Result<Created, CreateError> {
             .push("/cegjegyzekszam", RuleCode::InvalidFormat);
     }
 
-    let mut sections = vec!["adatlap"];
     let mut children = vec![builder.adatlap(&spec.cegjegyzekszam, &spec.adatlap)];
     if let Some(adatok) = &spec.altalanos_adatok {
-        let element = builder.altalanos_adatok(adatok);
-        sections.extend(rovat_ids(&element));
-        children.push(element);
+        children.push(builder.altalanos_adatok(adatok));
     }
     if let Some(adatok) = &spec.cegformatol_fuggo_adatok {
-        let element = builder.cegformatol_fuggo(&spec.cegforma, adatok);
-        sections.extend(rovat_ids(&element));
-        children.push(element);
+        children.push(builder.cegformatol_fuggo(&spec.cegforma, adatok));
     }
+    let kerelem = Element::parent(Ns::Vk, "VáltozásbejegyzésiKérelem", children)
+        .with("Cégforma", spec.cegforma.as_str())
+        .with("cégjegyzékszám", spec.cegjegyzekszam.as_str());
+    finish(builder, VARIANT, Ns::Vk, kerelem)
+}
 
+/// The top-level `form` string, if the bytes are a JSON object that has
+/// one. Anything else falls through to the strict parse and its error.
+fn form_name(bytes: &[u8]) -> Option<String> {
+    #[derive(serde::Deserialize)]
+    struct Head {
+        form: String,
+    }
+    serde_json::from_slice::<Head>(bytes)
+        .ok()
+        .map(|head| head.form)
+}
+
+fn parse<T: serde::de::DeserializeOwned>(bytes: &[u8]) -> Result<T, CreateError> {
+    serde_json::from_slice(bytes).map_err(|error| {
+        CreateError::Invalid(SpecError {
+            line: error.line(),
+            column: error.column(),
+            reason: reason(&error),
+        })
+    })
+}
+
+fn unsupported() -> CreateError {
+    CreateError::Invalid(SpecError {
+        line: 0,
+        column: 0,
+        reason: String::from("unsupported spec_version or form"),
+    })
+}
+
+fn check_version(version: u32) -> Result<(), CreateError> {
+    if version == SPEC_VERSION {
+        Ok(())
+    } else {
+        Err(unsupported())
+    }
+}
+
+/// Refuse on any finding, otherwise wrap `kerelem` and serialise.
+fn finish(
+    builder: Builder,
+    variant: &'static str,
+    variant_ns: Ns,
+    kerelem: Element,
+) -> Result<Created, CreateError> {
     if !builder.findings.is_empty() {
         return Err(CreateError::Nonconformant {
             findings: builder.findings.list,
             truncated: builder.findings.truncated,
         });
     }
-
-    let kerelem = Element::parent(Ns::Vk, "VáltozásbejegyzésiKérelem", children)
-        .with("Cégforma", spec.cegforma.as_str())
-        .with("cégjegyzékszám", spec.cegjegyzekszam.as_str());
+    let mut sections = vec!["adatlap"];
+    if let xml::Content::Children(children) = &kerelem.content {
+        for section in children.iter().skip(1) {
+            sections.extend(rovat_ids(section));
+        }
+    }
     let root = Element::parent(Ns::N, "Nyomtatvány", vec![kerelem]);
     let xml = xml::serialise(&root);
     if !xml.chars().all(rules::is_xml_char) {
@@ -171,6 +226,8 @@ pub fn create(bytes: &[u8]) -> Result<Created, CreateError> {
         .map(|byte| format!("{byte:02x}"))
         .collect();
     Ok(Created {
+        variant,
+        variant_namespace: variant_ns.uri(),
         xml,
         sha256,
         sections,
