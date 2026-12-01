@@ -1,0 +1,176 @@
+{
+  "spec_version": 1,
+  "form": "cegbejegyzesi_kerelem",
+  "cegforma": "09",
+  "adatlap": {
+    "kerelmezo_adatai": {
+      "nev": "Minta Alapító Kft.",
+      "tagolt_cim": {
+        "irsz": "1011",
+        "hely": "Budapest",
+        "terulet": "Minta",
+        "jelleg": "utca",
+        "hsz": "1"
+      }
+    },
+    "eljaras_adatai": {
+      "szerzodesminta": "igen"
+    },
+    "mellekletek": {
+      "melleklet": [
+        { "megnevezes": "Társasági szerződés (szerződésminta)" },
+        { "megnevezes": "Ügyvezetők elfogadó nyilatkozata" },
+        { "megnevezes": "Ügyvezetők aláírás-mintája" },
+        { "megnevezes": "Székhelyhasználati jogosultságot igazoló okirat" },
+        { "megnevezes": "Tagjegyzék" },
+        { "megnevezes": "Meghatalmazás" }
+      ]
+    },
+    "afa_nyilatkozat": {},
+    "jogi_kepviselo_adatai": {
+      "nev": "Dr. Minta Ügyvéd",
+      "tagolt_cim": {
+        "irsz": "1012",
+        "hely": "Budapest",
+        "terulet": "Példa",
+        "jelleg": "tér",
+        "hsz": "2"
+      },
+      "e_mail": "ugyved@example.com",
+      "kamarai_azonosito_szam": "00000000"
+    }
+  },
+  "altalanos_adatok": {
+    "cegnev": [
+      { "nev": "Minta Alapító Korlátolt Felelősségű Társaság" }
+    ],
+    "ceg_szekhelye": [
+      {
+        "tagolt_cim": {
+          "irsz": "1011",
+          "hely": "Budapest",
+          "terulet": "Minta",
+          "jelleg": "utca",
+          "hsz": "1"
+        }
+      }
+    ],
+    "alapito_okirat_kelte": [
+      { "okirat_datuma": "2026-12-01" }
+    ],
+    "ceg_tevekenysegi_kore": {
+      "fotevekenyseg": {
+        "teaor25": "6210",
+        "megnevezes": "Számítógépes programozás"
+      },
+      "tovabbi_tevekenysegek": [
+        {
+          "teaor25": "6220",
+          "megnevezes": "Információtechnológiai szaktanácsadás, számítógép-üzemeltetés"
+        },
+        {
+          "teaor25": "7020",
+          "megnevezes": "Üzletviteli, egyéb vezetői tanácsadás"
+        }
+      ]
+    },
+    "jegyzett_toke": [
+      { "osszeg": 3000000, "penznem": "HUF" }
+    ],
+    "kepviseletre_jogosultak": [
+      {
+        "kepviselet_modja": "önálló",
+        "tisztseg": { "vezeto_tisztsegviselo": "ügyvezető" },
+        "termeszetes_szemely": {
+          "szemelymutato": {
+            "nev": "Minta Péter",
+            "szuletesi_ido": "1980-01-01",
+            "anyja_neve": "Minta Mária",
+            "adoazonosito_jel": "8000000000",
+            "lakohely": {
+              "tagolt_cim": {
+                "irsz": "1013",
+                "hely": "Budapest",
+                "terulet": "Minta",
+                "jelleg": "köz",
+                "hsz": "3"
+              }
+            }
+          }
+        },
+        "jogviszony": { "kezdete": "2026-12-01" }
+      },
+      {
+        "kepviselet_modja": "önálló",
+        "tisztseg": { "vezeto_tisztsegviselo": "ügyvezető" },
+        "termeszetes_szemely": {
+          "szemelymutato": {
+            "nev": "Példa Anna",
+            "szuletesi_ido": "1990-12-31",
+            "anyja_neve": "Példa Éva",
+            "adoazonosito_jel": "8999999999",
+            "lakohely": {
+              "tagolt_cim": {
+                "irsz": "9999",
+                "hely": "Mintaváros",
+                "terulet": "Példa",
+                "jelleg": "út",
+                "hsz": "9"
+              }
+            }
+          }
+        },
+        "jogviszony": { "kezdete": "2026-12-01" }
+      }
+    ],
+    "elektronikus_elerhetoseg": [
+      { "elektronikus_kezbesitesi_cim": "info@example.com" }
+    ]
+  },
+  "cegformatol_fuggo_adatok": {
+    "kft_tagok_adatai": [
+      {
+        "torzsbetet": 1500000,
+        "termeszetes_szemely": {
+          "szemelymutato": {
+            "nev": "Minta Péter",
+            "szuletesi_ido": "1980-01-01",
+            "anyja_neve": "Minta Mária",
+            "adoazonosito_jel": "8000000000",
+            "lakohely": {
+              "tagolt_cim": {
+                "irsz": "1013",
+                "hely": "Budapest",
+                "terulet": "Minta",
+                "jelleg": "köz",
+                "hsz": "3"
+              }
+            }
+          }
+        },
+        "jogviszony": { "kezdete": "2026-12-01" }
+      },
+      {
+        "torzsbetet": 1500000,
+        "termeszetes_szemely": {
+          "szemelymutato": {
+            "nev": "Példa Anna",
+            "szuletesi_ido": "1990-12-31",
+            "anyja_neve": "Példa Éva",
+            "adoazonosito_jel": "8999999999",
+            "lakohely": {
+              "tagolt_cim": {
+                "irsz": "9999",
+                "hely": "Mintaváros",
+                "terulet": "Példa",
+                "jelleg": "út",
+                "hsz": "9"
+              }
+            }
+          }
+        },
+        "jogviszony": { "kezdete": "2026-12-01" }
+      }
+    ]
+  }
+}

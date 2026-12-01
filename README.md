@@ -7,8 +7,8 @@ interpreting their receipts.
 **Status: scaffold.** Alongside `capabilities`, `sources`, `skill`, help, and
 version there are six read-only operations: `form inspect`, `form validate`,
 `form fields`, `form diff`, `schemas list`, and `schemas verify`, and one
-preparation operation, `form create`, which writes a change-registration form
-XML from a JSON spec.
+preparation operation, `form create`, which writes a change-registration or
+Kft founding form XML from a JSON spec.
 `form inspect` decodes a local form file under fixed limits, checks that it is
 well-formed XML, and reports which company-form wrapper and variant it
 carries. `form fields` lists a recognised form's fields as stable paths, and
@@ -140,6 +140,16 @@ your verified mirror) and the authority's own XML check before signing. The
 [form creation contract](docs/form-create.md) fixes the spec format, the rule
 codes, and the output, and
 [`tests/fixtures/create/`](tests/fixtures/create/) holds synthetic examples.
+
+With `"form": "cegbejegyzesi_kerelem"` the same command writes the
+registration request (`CégbejegyzésiKérelem`) for a Kft founded by its
+members, typically on the contract template: applicant, ÁFA statement,
+attachments, attorney, and rovat 1, 2, 5, 8, 9, 11, 13, 45, and 1(09). Each
+member carries a spec-only cash `torzsbetet`, checked against the registered
+capital and the Ptk. minimums. Fees may be omitted, as for an exempt Kft
+founding. Legal-person members, in-kind contributions, individually drafted
+deeds, and the template-contract XML itself are not covered yet; see the
+[Kft founding contract](docs/form-create-founding.md).
 
 ## Reading and comparing fields
 

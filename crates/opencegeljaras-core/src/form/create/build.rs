@@ -16,7 +16,7 @@ use super::xml::{Element, Ns};
 pub const LIST_LIMIT: usize = 1000;
 
 /// `eldontendo:eldontendo` and the inline yes/no enumerations.
-const IGEN_NEM: &[&str] = &["igen", "nem"];
+pub(super) const IGEN_NEM: &[&str] = &["igen", "nem"];
 /// `r13:KépviseletMódja`.
 const KEPVISELET_MODJA: &[&str] = &[
     "önálló",
@@ -138,7 +138,7 @@ impl Builder {
     }
 
     /// Check a list's cardinality; the entries are walked by the caller.
-    fn list_size<T>(&mut self, pointer: &str, list: &[T]) {
+    pub(super) fn list_size<T>(&mut self, pointer: &str, list: &[T]) {
         if list.is_empty() {
             self.findings.push(pointer, RuleCode::EmptyList);
         }
@@ -283,7 +283,7 @@ impl Builder {
         Element::parent(Ns::Vk, "EljárásAdatai", children)
     }
 
-    fn mellekletek(&mut self, pointer: &str, mellekletek: &Mellekletek) -> Element {
+    pub(super) fn mellekletek(&mut self, pointer: &str, mellekletek: &Mellekletek) -> Element {
         let mut children = Vec::new();
         if let Some(count) = mellekletek.mellekletek_szama {
             children.push(Element::text(
@@ -316,7 +316,7 @@ impl Builder {
         Element::parent(Ns::Melleklet, "Mellékletek", children)
     }
 
-    fn jogi_kepviselo(&mut self, pointer: &str, jka: &JogiKepviseloAdatai) -> Element {
+    pub(super) fn jogi_kepviselo(&mut self, pointer: &str, jka: &JogiKepviseloAdatai) -> Element {
         let mut children = vec![self.text(Ns::Nev, "Név", &at(pointer, "nev"), &jka.nev, None)];
         self.opt_text(
             &mut children,
@@ -356,7 +356,7 @@ impl Builder {
     /// Wrap already-built children in one `Alrovat` carrying the `alrovat`
     /// attribute group. Each rovat builder places its own
     /// `VáltozásIdőpontja`, because its position differs between rovatok.
-    fn alrovat(
+    pub(super) fn alrovat(
         &mut self,
         ns: Ns,
         pointer: &str,
@@ -386,7 +386,7 @@ impl Builder {
     }
 
     /// A rovat element holding a non-empty list of `Alrovat` entries.
-    fn rovat<T>(
+    pub(super) fn rovat<T>(
         &mut self,
         pointer: &str,
         list: &[T],
@@ -472,7 +472,7 @@ impl Builder {
         Element::parent(Ns::Vk, "CégformátólFüggőAdatok", children)
     }
 
-    fn cegnev(&mut self, pointer: &str, entry: &CegnevAlrovat) -> Element {
+    pub(super) fn cegnev(&mut self, pointer: &str, entry: &CegnevAlrovat) -> Element {
         let mut children = vec![self.text(Ns::Nev, "Név", &at(pointer, "nev"), &entry.nev, None)];
         self.opt_text(
             &mut children,
@@ -492,7 +492,7 @@ impl Builder {
         self.alrovat(Ns::R2, pointer, &entry.alrovat, children)
     }
 
-    fn szekhely(&mut self, pointer: &str, entry: &SzekhelyAlrovat) -> Element {
+    pub(super) fn szekhely(&mut self, pointer: &str, entry: &SzekhelyAlrovat) -> Element {
         let mut children = vec![self.tagolt_cim(&at(pointer, "tagolt_cim"), &entry.tagolt_cim)];
         self.opt_date(
             &mut children,
@@ -504,7 +504,7 @@ impl Builder {
         self.alrovat(Ns::R5, pointer, &entry.alrovat, children)
     }
 
-    fn kepviselo(&mut self, pointer: &str, entry: &KepviseloAlrovat) -> Element {
+    pub(super) fn kepviselo(&mut self, pointer: &str, entry: &KepviseloAlrovat) -> Element {
         let mut children = vec![self.choice(
             Ns::R13,
             "KépviseletMódja",
@@ -557,7 +557,7 @@ impl Builder {
         self.alrovat(Ns::R13, pointer, &entry.alrovat, children)
     }
 
-    fn kft_tag(&mut self, pointer: &str, entry: &KftTagAlrovat) -> Element {
+    pub(super) fn kft_tag(&mut self, pointer: &str, entry: &KftTagAlrovat) -> Element {
         let mut children = Vec::new();
         self.opt_choice(
             &mut children,

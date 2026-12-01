@@ -35,6 +35,7 @@ macro_rules! namespaces {
 namespaces! {
     N => "n", "cegnyomtatvany-20260101#";
     Vk => "vk", "valtozasbejegyzesiKerelem-20240101#";
+    Ck => "ck", "cegbejegyzesiKerelem-20260101#";
     Cgjsz => "cgjsz", "common/basic/cegjegyzekszam-20210101#";
     Nev => "nev", "common/simple/nev-20210101#";
     Tc => "tc", "common/complex/tagoltCim-20210101#";
@@ -45,11 +46,19 @@ namespaces! {
     An => "an", "adatlap/atalakulasNapja-20210101#";
     Oe => "oe", "adatlap/onlineEljaras-20220901#";
     Melleklet => "melleklet", "adatlap/mellekletek-20210101#";
+    Afa => "afa", "adatlap/afaNyilatkozat-20240101#";
     Jka => "jka", "adatlap/jogiKepviseloAdatai-20210101#";
     Email => "email", "common/simple/email-20221001#";
+    R1 => "r1", "altalanosAdatok/cegforma-20260101#";
     R2 => "r2", "altalanosAdatok/cegnev-20210101#";
     R5 => "r5", "altalanosAdatok/cegSzekhelye-20210101#";
+    R8 => "r8", "altalanosAdatok/alapitoOkiratKelte-20210101#";
+    R9 => "r9", "altalanosAdatok/cegTevekenysegiKore-20250101#";
+    Teaor => "teaor", "common/basic/teaor25-20250101#";
+    R11 => "r11", "altalanosAdatok/jegyzettToke-20221001#";
+    Pn => "pn", "common/basic/penznem-20210101#";
     R13 => "r13", "altalanosAdatok/kepviseletreJogosultak-20230820#";
+    R45 => "r45", "altalanosAdatok/elektronikusElerhetoseg-20221001#";
     R0109 => "r0109", "cegformatolFuggoAdatok/kftTagokAdatai-20230820#";
     Tisztseg => "tisztseg", "common/complex/tisztseg-20210101#";
     Tsz => "tsz", "common/simple/termeszetesSzemely-20230820#";

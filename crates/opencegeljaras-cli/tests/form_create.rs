@@ -21,6 +21,8 @@ const GOLDEN: &[&str] = &[
     "valtozas-alternativak",
     "valtozas-minimal",
 ];
+/// The founding (registration request) spec/golden pairs.
+const FOUNDING_GOLDEN: &[&str] = &["cegbejegyzes-minta-kft", "cegbejegyzes-alternativak"];
 
 fn fixture(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -82,7 +84,7 @@ fn minimal() -> Value {
 
 #[test]
 fn golden_specs_produce_their_golden_xml_on_stdout() {
-    for name in GOLDEN {
+    for name in GOLDEN.iter().chain(FOUNDING_GOLDEN) {
         let output = create(&fixture(&format!("{name}.json")), None, false);
         assert_eq!(output.status.code(), Some(0), "{name}: {}", stderr(&output));
         assert!(output.stderr.is_empty());
@@ -391,7 +393,7 @@ fn golden_outputs_conform_to_the_real_schema_graph() {
         .expect("set OPENCEGELJARAS_SCHEMA_BUNDLE to a local mirror of the pinned schema bundle");
     let root = Path::new(&bundle)
         .join("schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101.xsd");
-    for name in GOLDEN {
+    for name in GOLDEN.iter().chain(FOUNDING_GOLDEN) {
         let output = Command::new("xmllint")
             .arg("--nonet")
             .arg("--noout")
@@ -405,4 +407,115 @@ fn golden_outputs_conform_to_the_real_schema_graph() {
         assert!(report.trim_end().ends_with("validates"), "{name}: {report}");
         assert!(!report.contains("warning"), "{name}: {report}");
     }
+}
+
+#[test]
+fn founding_request_is_reported_as_its_own_variant() {
+    let directory = scratch();
+    let out = directory.join("alapitas.xml");
+    let output = create(&fixture("cegbejegyzes-minta-kft.json"), Some(&out), true);
+    assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
+    assert_eq!(
+        fs::read(&out).expect("written"),
+        fs::read(fixture("cegbejegyzes-minta-kft.xml")).expect("golden")
+    );
+    let data = &body(&output)["data"];
+    assert_eq!(data["form"]["variant"], "cegbejegyzesi_kerelem");
+    assert_eq!(
+        data["form"]["variant_namespace"],
+        "http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegbejegyzesiKerelem-20260101#"
+    );
+    assert_eq!(
+        data["sections"],
+        json!([
+            "adatlap", "r1", "r2", "r5", "r8", "r9", "r11", "r13", "r45", "r0109"
+        ])
+    );
+    assert_eq!(data["checks"]["xsd_conformance"], "not_performed");
+
+    let human = directory.join("human.xml");
+    let output = create(&fixture("cegbejegyzes-minta-kft.json"), Some(&human), false);
+    assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        text.starts_with("created: cegbejegyzesi_kerelem\n"),
+        "{text}"
+    );
+    assert!(
+        text.contains("\nxsd conformance: not performed\n"),
+        "{text}"
+    );
+    let _ = fs::remove_dir_all(directory);
+}
+
+#[test]
+fn founding_requests_round_trip_through_inspect_and_fields() {
+    for name in FOUNDING_GOLDEN {
+        let golden = fixture(&format!("{name}.xml"));
+        let inspect = run(&["form", "inspect", golden.to_str().expect("UTF-8"), "--json"]);
+        assert_eq!(inspect.status.code(), Some(0), "{name}");
+        let data = &body(&inspect)["data"];
+        assert_eq!(data["form"]["status"], "recognized");
+        assert_eq!(
+            data["form"]["variant"]["id"],
+            "cegbejegyzesi-kerelem-20260101"
+        );
+        let fields = run(&[
+            "form",
+            "fields",
+            golden.to_str().expect("UTF-8"),
+            "--show-values",
+            "--json",
+        ]);
+        assert_eq!(fields.status.code(), Some(0), "{name}");
+        let listed = body(&fields)["data"]["fields"].clone();
+        let value = |path: &str| {
+            listed
+                .as_array()
+                .and_then(|list| list.iter().find(|field| field["path"] == path))
+                .map(|field| field["value"].clone())
+        };
+        assert_eq!(value("@Cégforma"), Some(json!("09")));
+    }
+}
+
+#[test]
+fn founding_capital_rules_are_findings_and_write_nothing() {
+    let directory = scratch();
+    let mut spec: Value =
+        serde_json::from_slice(&fs::read(fixture("cegbejegyzes-minta-kft.json")).expect("fixture"))
+            .expect("JSON");
+    spec["cegformatol_fuggo_adatok"]["kft_tagok_adatai"][0]["torzsbetet"] = json!(50_000);
+    let path = write_spec(&directory, &spec);
+    let out = directory.join("form.xml");
+    let output = create(&path, Some(&out), true);
+    assert_eq!(output.status.code(), Some(4), "{}", stderr(&output));
+    assert!(!out.exists());
+    let envelope = body(&output);
+    assert_eq!(envelope["error"]["code"], "spec_nonconformant");
+    let codes: Vec<(String, String)> = envelope["data"]["findings"]
+        .as_array()
+        .expect("findings")
+        .iter()
+        .map(|finding| {
+            (
+                finding["pointer"].as_str().unwrap_or_default().to_owned(),
+                finding["code"].as_str().unwrap_or_default().to_owned(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        codes,
+        [
+            (
+                String::from("/cegformatol_fuggo_adatok/kft_tagok_adatai/0/torzsbetet"),
+                String::from("below_statutory_minimum")
+            ),
+            (
+                String::from("/cegformatol_fuggo_adatok/kft_tagok_adatai"),
+                String::from("capital_mismatch")
+            ),
+        ]
+    );
+    let _ = fs::remove_dir_all(directory);
 }

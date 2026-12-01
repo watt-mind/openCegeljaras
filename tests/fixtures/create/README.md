@@ -12,11 +12,14 @@ from a client dossier or from ignored private material.
 | `valtozas-minta-kft.json` | The worked example: Adatlap with fees, procedure flags, attachments, and attorney; rovat 2, 5 (one entry deleted, one added), 13, and 1(09) with a natural-person and a company member |
 | `valtozas-alternativak.json` | Every remaining choice alternative: the three `Tisztség` forms, foreign tax identifier, both residences, `Cégmutató` with an EUID, all eight procedure flags, the `sorszám` attribute, false booleans, and values that need XML escaping |
 | `valtozas-minimal.json` | The smallest accepted spec: a required-only Adatlap |
+| `cegbejegyzes-minta-kft.json` | A Kft founding on the contract template: two natural-person members and managing directors with individual representation, 3 000 000 Ft cash split evenly, main and further activities, attachments, attorney, no fee amounts |
+| `cegbejegyzes-alternativak.json` | The founding alternatives: joint representation with a fixed term, zero fees, every procedure field, ÁFA points, website and e-mail, an uneven split at the 100 000 Ft minimum, a voting-right note, and values that need XML escaping |
 
 On **2026-12-01**, against a mirror of the pinned bundle that `schemas verify`
 reported fully verified, `xmllint --nonet --noout --schema
-cegnyomtatvany-20260101.xsd` (libxml2 2.9.13) accepted all three golden XML
-files. That is recorded evidence that an ignored test can re-run with
+cegnyomtatvany-20260101.xsd` (libxml2 2.9.13) accepted all three
+change-registration golden XML files and both founding golden files. That is
+recorded evidence that an ignored test can re-run with
 `OPENCEGELJARAS_SCHEMA_BUNDLE`; it is not the technical conditions, not a
 signature check, and not acceptance by any authority.
 
