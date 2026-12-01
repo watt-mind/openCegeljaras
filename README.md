@@ -6,7 +6,9 @@ interpreting their receipts.
 
 **Status: scaffold.** Alongside `capabilities`, `sources`, `skill`, help, and
 version there are six read-only operations: `form inspect`, `form validate`,
-`form fields`, `form diff`, `schemas list`, and `schemas verify`.
+`form fields`, `form diff`, `schemas list`, and `schemas verify`, and one
+preparation operation, `form create`, which writes a change-registration form
+XML from a JSON spec.
 `form inspect` decodes a local form file under fixed limits, checks that it is
 well-formed XML, and reports which company-form wrapper and variant it
 carries. `form fields` lists a recognised form's fields as stable paths, and
@@ -67,11 +69,13 @@ cargo run --locked -p opencegeljaras-cli -- form fields \
 cargo run --locked -p opencegeljaras-cli -- form diff \
   tests/fixtures/forms/fields-repeated-siblings.xml \
   tests/fixtures/forms/fields-repeated-siblings-edited.xml --json
+cargo run --locked -p opencegeljaras-cli -- form create \
+  --spec tests/fixtures/create/valtozas-minta-kft.json --out /tmp/minta.xml --json
 ```
 
 `capabilities` reports `stage: "scaffold"` and
 `operations: ["form inspect", "form validate", "form fields", "form diff",
-"schemas list", "schemas verify"]`.
+"form create", "schemas list", "schemas verify"]`.
 Introspection commands are listed separately from document operations.
 `form inspect` exits 0 for a recognised 2026 form, 1 for an input it refuses,
 and 4 for a well-formed document that is not a supported form; recognition is
@@ -113,6 +117,24 @@ supported validator, or a validator that produced no result — so conformance i
 reported as `not_performed` rather than as a failure. Findings have every
 document value replaced by `'…'`; `--show-values` keeps them and can expose
 personal data, so pass it only when you want the values.
+
+## Creating a change-registration form
+
+`form create --spec SPEC.json [--out FILE]` writes one 2026 change-registration
+form (`VáltozásbejegyzésiKérelem` inside `Nyomtatvány`) from a strict JSON
+spec: the Adatlap, rovat 2 (company name), 5 (seat), 13 (representatives), and
+1(09) (Kft. members), with the `alrovat` attributes and `VáltozásIdőpontja`
+needed to modify or delete an existing entry. Spec keys are the XSD element
+names without accents, in snake case; unknown keys are refused. Every value is
+checked against the pinned schema's facets before anything is written, and a
+violation is reported by JSON Pointer with exit 4, never echoing the value.
+Output is byte-stable UTF-8 in exact schema order; `--out` never replaces an
+existing file, and without it the XML goes to stdout. A created form is not
+XSD-validated, signed, or filed: run `form validate` (or `xmllint` against
+your verified mirror) and the authority's own XML check before signing. The
+[form creation contract](docs/form-create.md) fixes the spec format, the rule
+codes, and the output, and
+[`tests/fixtures/create/`](tests/fixtures/create/) holds synthetic examples.
 
 ## Reading and comparing fields
 

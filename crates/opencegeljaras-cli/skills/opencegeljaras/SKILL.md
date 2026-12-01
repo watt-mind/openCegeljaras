@@ -1,14 +1,14 @@
 ---
 name: opencegeljaras
-description: Discover the capabilities and reference sources of the openCegeljaras development scaffold for Hungarian electronic company-court filings, recognise the format of a local company-form XML file, list its fields as stable paths or compare two forms field by field, check a local mirror of the pinned official schemas against its digests, and check one form's XSD conformance against that verified mirror.
+description: Discover the capabilities and reference sources of the openCegeljaras development scaffold for Hungarian electronic company-court filings, recognise the format of a local company-form XML file, list its fields as stable paths or compare two forms field by field, write a change-registration form XML from a JSON spec, check a local mirror of the pinned official schemas against its digests, and check one form's XSD conformance against that verified mirror.
 ---
 
 # openCegeljaras
 
 Run `opencegeljaras capabilities --json` before choosing an operation.
 The current stage is `scaffold`. The document operations are `form inspect`,
-`form validate`, `form fields`, `form diff`, `schemas list`, and
-`schemas verify`; `capabilities`, `sources`, `skill`, help, and version
+`form validate`, `form fields`, `form diff`, `form create`, `schemas list`,
+and `schemas verify`; `capabilities`, `sources`, `skill`, help, and version
 describe the tool itself.
 
 ## Inspecting a form
@@ -72,6 +72,33 @@ data. Values never reach standard error.
 Listing or comparing fields is neither validation, verification, nor
 acceptance. It says nothing about whether a form is schema-valid, signed,
 complete, correct, currently accepted, or filed.
+
+## Creating a change-registration form
+
+Run `opencegeljaras form create --spec SPEC.json --out FILE --json` to write
+one 2026 change-registration form from a spec the operator or attorney
+reviewed. The spec format is in `docs/form-create.md` of the repository and
+`tests/fixtures/create/valtozas-minta-kft.json` is a complete synthetic
+example; keys are the XSD element names without accents in snake case, and
+unknown keys are refused. Only the Adatlap and rovat 2, 5, 13, and 1(09) are
+supported; do not invent keys for other rovatok. Without `--out` the XML goes
+to stdout and `--json` is a usage error. `--out` never replaces an existing
+file: exit 1 `output_exists` means pick a new name, never delete the old file
+unasked.
+
+Exit 4 `spec_nonconformant` means some values break the pinned schema's
+rules; `data.findings` lists each as a JSON Pointer into the spec with a fixed
+code, and nothing was written. Fix those spec values with the operator; do not
+guess legal content such as rovat entries, sequence numbers, or fees. Exit 1
+`spec_invalid` means the JSON shape is wrong: `data.reason` names an unknown
+or missing key when it can, and `data.location` the line and column.
+
+Exit 0 means the XML was serialised and its values passed the spec rules.
+That is **not** XSD validation, **not** signing, and **not** filing:
+`checks.xsd_conformance` is `not_performed`. Next steps are `form validate`
+against a verified bundle, review with the attorney (for example `form fields
+--show-values` when they ask to see values), and the authority's own XML check
+before signing. The spec and the output contain personal and company data.
 
 ## Checking a schema bundle
 

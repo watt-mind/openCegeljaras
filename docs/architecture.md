@@ -25,6 +25,7 @@ dependencies at this stage.
 | `form validate <PATH> --bundle DIR [--manifest FILE] [--xmllint EXE] [--show-values] [--json]` | Checks XSD conformance against a verified local bundle through an external `xmllint` |
 | `form fields <PATH> [--show-values] [--json]` | Lists one recognised form's fields as stable positional paths |
 | `form diff OLD NEW [--show-values] [--json]` | Compares two recognised forms field by field |
+| `form create --spec SPEC [--out FILE] [--json]` | Writes one change-registration form XML from a JSON spec after spec-level rule checks; never replaces a file |
 | `schemas list [--json \| --urls]` | Prints the pinned schema manifest compiled into the binary; fetches nothing |
 | `schemas verify --bundle DIR [--manifest FILE] [--json]` | Digest-checks a local schema mirror and audits the form graph's imports |
 | `--help`, `--version` | Prints CLI usage or package version |
@@ -132,6 +133,24 @@ and `notice` stay at the top level of `data`.
 The [form fields and diff contract](form-fields.md) fixes the path model, both
 output shapes, and the caps. Listing or comparing fields is neither
 validation, verification, nor acceptance.
+
+`form create` checks a JSON spec against facets derived from the pinned
+schemas and serialises one change-registration form deterministically. It
+adds these fixed codes and messages:
+
+| Code | Exit | Message |
+| :--- | :--- | :--- |
+| `spec_unreadable` | 1 | the spec could not be read as a regular file |
+| `spec_too_large` | 1 | the spec is larger than 1 MiB |
+| `spec_invalid` | 1 | the spec is not a supported form-create JSON document |
+| `output_exists` | 1 | the output file already exists |
+| `output_unwritable` | 3 | the output file could not be written |
+| `spec_nonconformant` | 4 | the spec violates rules of the pinned form schemas |
+
+Findings address the spec by JSON Pointer and never echo a value; neither
+path appears in any output. The [form creation contract](form-create.md)
+fixes the spec format and output. A created form is not XSD-validated,
+signed, or filed.
 
 A usage error is any rejected command line: an unknown command, a missing or
 extra argument, or conflicting options such as `schemas list --urls --json`.

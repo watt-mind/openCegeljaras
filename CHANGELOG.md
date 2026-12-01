@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Reviewed contract and implementation of `form create`, the first
+  preparation operation: a strict JSON spec for the change-registration
+  variant (Adatlap, rovat 2, 5, 13, and 1(09) with `alrovat` attributes and
+  `VáltozásIdőpontja`), facet checks derived from the pinned 2026 schemas with
+  JSON-Pointer findings at exit 4, deterministic UTF-8 serialisation in schema
+  order, and create-new output that never replaces a file. Synthetic specs and
+  golden XML under `tests/fixtures/create/`, accepted by `xmllint` against a
+  verified mirror on 2026-12-01.
 - Parse on a dedicated 16 MiB stack so the 128-level depth limit holds on
   Windows and in debug builds.
 - Install the XSD validator in the coverage job, run CodeQL only where code

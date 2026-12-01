@@ -10,6 +10,8 @@
   schema bundle and the external XSD validator adapter.
 - [Form fields and diff](form-fields.md): contract for stable field paths
   and field-level comparison of two forms.
+- [Form creation](form-create.md): contract for writing a change-registration
+  form from a JSON spec.
 - [Dossier preflight](dossier-preflight.md): contract for dossier
   inspection and deterministic preflight findings.
 - [Testing](testing.md): checks and synthetic fixture requirements.

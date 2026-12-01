@@ -1,0 +1,140 @@
+{
+  "spec_version": 1,
+  "form": "valtozasbejegyzesi_kerelem",
+  "cegforma": "09",
+  "cegjegyzekszam": "0109999999",
+  "adatlap": {
+    "nev": "Minta Kft.",
+    "tagolt_cim": {
+      "irsz": "1011",
+      "hely": "Budapest",
+      "terulet": "Minta",
+      "jelleg": "utca",
+      "hsz": "1"
+    },
+    "koltsegterites_osszeg": 3000,
+    "illetek_osszeg": 15000,
+    "eljaras_adatai": {
+      "ismetelt_benyujtas": "nem",
+      "kft_jegyzett_toke": "nem",
+      "online_eljaras": "nem"
+    },
+    "mellekletek": {
+      "melleklet": [
+        { "megnevezes": "Változásokkal egységes szerkezetbe foglalt társasági szerződés" },
+        { "megnevezes": "Ügyvezetői aláírás-minta" },
+        { "megnevezes": "Meghatalmazás", "nyelv": "magyar" }
+      ]
+    },
+    "jogi_kepviselo_adatai": {
+      "nev": "Dr. Minta Ügyvéd",
+      "munkaltato_neve": "Minta Ügyvédi Iroda",
+      "tagolt_cim": {
+        "irsz": "1052",
+        "hely": "Budapest",
+        "terulet": "Példa",
+        "jelleg": "tér",
+        "hsz": "2"
+      },
+      "e_mail": "ugyved@example.com",
+      "telefon": "+36 1 000 0000",
+      "kamarai_azonosito_szam": "00000000"
+    }
+  },
+  "altalanos_adatok": {
+    "cegnev": [
+      {
+        "alrovat": { "aktualis_sorszam": "00002" },
+        "nev": "Minta Kereskedelmi Korlátolt Felelősségű Társaság",
+        "valtozas_idopontja": "2026-11-30"
+      }
+    ],
+    "ceg_szekhelye": [
+      {
+        "alrovat": { "aktualis_sorszam": "00001", "torolve": true },
+        "tagolt_cim": {
+          "irsz": "1011",
+          "hely": "Budapest",
+          "terulet": "Minta",
+          "jelleg": "utca",
+          "hsz": "1"
+        },
+        "valtozas_idopontja": "2026-11-30"
+      },
+      {
+        "alrovat": { "aktualis_sorszam": "00002" },
+        "tagolt_cim": {
+          "orszag": "HU",
+          "irsz": "1012",
+          "hely": "Budapest",
+          "terulet": "Példa",
+          "jelleg": "körút",
+          "hsz": "12",
+          "epulet": "B",
+          "lepcsohaz": "2",
+          "szint": "3",
+          "ajto": "4"
+        },
+        "valtozas_idopontja": "2026-11-30"
+      }
+    ],
+    "kepviseletre_jogosultak": [
+      {
+        "alrovat": { "aktualis_sorszam": "00003", "modositva": true },
+        "kepviselet_modja": "önálló",
+        "tisztseg": { "vezeto_tisztsegviselo": "ügyvezető" },
+        "termeszetes_szemely": {
+          "szemelymutato": {
+            "nev": "Minta Anna",
+            "szuletesi_ido": "1980-01-01",
+            "anyja_neve": "Példa Mária",
+            "adoazonosito_jel": "8000000000",
+            "lakohely": {
+              "tagolt_cim": {
+                "irsz": "1011",
+                "hely": "Budapest",
+                "terulet": "Minta",
+                "jelleg": "utca",
+                "hsz": "3"
+              }
+            }
+          }
+        },
+        "cimpeldany_csatolva": "igen",
+        "jogviszony": { "kezdete": "2026-12-01" },
+        "valtozas_idopontja": "2026-11-30"
+      }
+    ]
+  },
+  "cegformatol_fuggo_adatok": {
+    "kft_tagok_adatai": [
+      {
+        "alrovat": { "aktualis_sorszam": "00004" },
+        "szavazati_jog_merteke": "A szavazati jog mértéke meghaladja az 50%-ot",
+        "termeszetes_szemely": {
+          "szemelymutato": {
+            "nev": "Minta Anna",
+            "anyja_neve": "Példa Mária",
+            "nincs_adoazonosito_jel": true
+          }
+        },
+        "jogviszony": { "kezdete": "2026-11-30" },
+        "valtozas_idopontja": "2026-11-30"
+      },
+      {
+        "alrovat": { "aktualis_sorszam": "00005" },
+        "cegmutato": {
+          "ceg_azonosito": {
+            "cegjegyzekszam": "0109999998",
+            "nincs_euid": true,
+            "nev": "Példa Holding Zrt.",
+            "tagolt_cim": { "hely": "Budapest", "terulet": "Minta", "jelleg": "utca", "hsz": "5" },
+            "adoszam": "00000000000"
+          }
+        },
+        "kozos_kepviselo": "nem",
+        "valtozas_idopontja": "2026-11-30"
+      }
+    ]
+  }
+}

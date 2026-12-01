@@ -1,0 +1,15 @@
+{
+  "spec_version": 1,
+  "form": "valtozasbejegyzesi_kerelem",
+  "cegforma": "09",
+  "cegjegyzekszam": "0109999999",
+  "adatlap": {
+    "nev": "Minta Kft.",
+    "tagolt_cim": { "hely": "Budapest" },
+    "jogi_kepviselo_adatai": {
+      "nev": "Dr. Minta Ügyvéd",
+      "tagolt_cim": { "hely": "Budapest" },
+      "e_mail": "ugyved@example.com"
+    }
+  }
+}
