@@ -115,11 +115,11 @@ mod mechanics {
     fn the_lowest_established_version_is_accepted() {
         let (_, outcome) = run_case(
             "version-low",
-            "version=xmllint: using libxml version 20914\nexit=0\n",
+            "version=xmllint: using libxml version 20913\nexit=0\n",
             PROMPT,
         );
         assert_eq!(
-            outcome.expect("20914 is supported").version,
+            outcome.expect("20913 is supported").version,
             MIN_LIBXML_VERSION
         );
     }
@@ -128,13 +128,13 @@ mod mechanics {
     fn one_below_the_lowest_established_version_is_refused() {
         let (_, outcome) = run_case(
             "version-too-low",
-            "version=xmllint: using libxml version 20913\n",
+            "version=xmllint: using libxml version 20912\n",
             PROMPT,
         );
         assert_eq!(
             outcome.err(),
             Some(AdapterError::Unavailable {
-                version: Some(20913)
+                version: Some(20912)
             })
         );
     }

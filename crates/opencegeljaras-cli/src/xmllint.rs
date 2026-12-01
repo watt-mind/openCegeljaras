@@ -21,8 +21,18 @@ pub(crate) const VALIDATOR_NAME: &str = "xmllint";
 /// The executable name looked up on `PATH` when `--xmllint` is not given.
 const EXECUTABLE: &str = "xmllint";
 /// Lowest libxml2 version whose xmllint diagnostics were established.
-pub(crate) const MIN_LIBXML_VERSION: u32 = 20914;
+///
+/// 2.9.13 is the system xmllint on current macOS; its version line, exit
+/// codes, validity-error lines, and incomplete-graph warnings were checked
+/// against the pinned graph and match 2.9.14 exactly.
+pub(crate) const MIN_LIBXML_VERSION: u32 = 20913;
 /// First libxml2 version whose xmllint diagnostics were *not* established.
+///
+/// From 2.13 a validity error no longer names the element before
+/// `Schemas validity error`, and a skipped location is reported as
+/// `I/O warning : failed to load` rather than `failed to load external
+/// entity`, so neither the finding parser nor the incomplete-graph check
+/// holds there.
 pub(crate) const MAX_LIBXML_VERSION: u32 = 21300;
 /// The name the document is given inside the private temporary directory.
 pub(crate) const DOCUMENT_NAME: &str = "document.xml";

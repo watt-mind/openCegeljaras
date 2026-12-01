@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `form validate` accepts libxml2 2.9.13, the system `xmllint` on macOS,
+  after its output formats were checked against 2.9.14's. Homebrew's
+  libxml2 2.13 and later stays unsupported because its validity-error and
+  skipped-import lines differ. `validator_unavailable` now names the
+  supported range and `--xmllint EXE`, and the text report repeats it under
+  the `validator:` line.
 - Parse on a dedicated 16 MiB stack so the 128-level depth limit holds on
   Windows and in debug builds.
 - Install the XSD validator in the coverage job, run CodeQL only where code

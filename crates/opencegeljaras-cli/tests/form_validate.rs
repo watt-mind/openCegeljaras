@@ -194,6 +194,18 @@ fn an_unverified_bundle_stops_before_any_validator_runs() {
 }
 
 #[test]
+fn a_missing_validator_prints_the_supported_range_and_the_option() {
+    let output = validate(
+        "forms/nevfoglalasi-conforming.xml",
+        &fixture("schemas/good"),
+        &["--xmllint", "/no/such/xmllint"],
+    );
+    assert_single_diagnostic(&output, "validator_unavailable", 5);
+    let report = stdout(&output);
+    assert!(report.contains("\nvalidator: none\n  no supported xmllint validator could be run: libxml2 2.9.13 up to but excluding 2.13 (20913 <= version < 21300) is required; name one with --xmllint EXE\nxsd conformance: not performed\n"), "{report}");
+}
+
+#[test]
 fn a_missing_validator_is_reported_as_unavailable() {
     let output = validate(
         "forms/nevfoglalasi-conforming.xml",
@@ -338,13 +350,17 @@ mod faked {
     #[test]
     fn an_unsupported_version_reports_the_version_it_read() {
         let output = with_fake(
-            "cli-old-version",
-            "version=xmllint: using libxml version 20913\n",
+            "cli-unsupported-version",
+            "version=xmllint: using libxml version 21504\n",
             &["--json"],
         );
         assert_single_diagnostic(&output, "validator_unavailable", 5);
-        let data = &body(&output)["data"];
-        assert_eq!(data["validator"]["version"], 20913);
+        let envelope = body(&output);
+        let message = envelope["error"]["message"].as_str().expect("message");
+        assert!(message.contains("20913 <= version < 21300"), "{message}");
+        assert!(message.contains("--xmllint EXE"), "{message}");
+        let data = &envelope["data"];
+        assert_eq!(data["validator"]["version"], 21504);
         assert_eq!(data["validator"]["exit_code"], Value::Null);
         assert_null(data, &["findings", "unparsed_lines"]);
     }
