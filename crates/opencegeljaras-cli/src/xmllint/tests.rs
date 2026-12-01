@@ -94,6 +94,8 @@ mod mechanics {
     use super::*;
     use std::time::Duration;
 
+    /// The version the fake validator reports unless a case overrides it.
+    const FAKE_DEFAULT_VERSION: u32 = 20914;
     /// A generous timeout for a case that is expected to finish at once.
     const PROMPT: Duration = Duration::from_secs(30);
     /// A timeout short enough to reach while a child is still working.
@@ -252,7 +254,7 @@ mod mechanics {
             assert_eq!(
                 outcome.err(),
                 Some(AdapterError::Failed {
-                    version: Some(MIN_LIBXML_VERSION),
+                    version: Some(FAKE_DEFAULT_VERSION),
                     exit_code: Some(code),
                 })
             );
@@ -265,7 +267,7 @@ mod mechanics {
         assert_eq!(
             outcome.err(),
             Some(AdapterError::Failed {
-                version: Some(MIN_LIBXML_VERSION),
+                version: Some(FAKE_DEFAULT_VERSION),
                 exit_code: None,
             })
         );
@@ -277,7 +279,7 @@ mod mechanics {
         assert_eq!(
             outcome.err(),
             Some(AdapterError::Failed {
-                version: Some(MIN_LIBXML_VERSION),
+                version: Some(FAKE_DEFAULT_VERSION),
                 exit_code: None,
             })
         );
@@ -323,7 +325,7 @@ mod mechanics {
                 assert_eq!(
                     outcome.err(),
                     Some(AdapterError::Failed {
-                        version: Some(MIN_LIBXML_VERSION),
+                        version: Some(FAKE_DEFAULT_VERSION),
                         exit_code: Some(code),
                     }),
                     "{name} at exit {code}"
