@@ -18,6 +18,9 @@ const WRAPPER_LOCAL_NAME: &str = "Nyomtatvány";
 /// Namespace of the supported 2026 wrapper.
 pub const WRAPPER_NAMESPACE: &str =
     "http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101#";
+/// The official stylesheet the 2026 wrapper's technical conditions name.
+pub const OFFICIAL_STYLESHEET: &str =
+    "https://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101.xslt";
 /// Profile identifier reported for the supported wrapper.
 pub const PROFILE: &str = "form-2026";
 /// The largest number of distinct section names or namespaces reported.
@@ -70,14 +73,67 @@ fn rejection_for(error: roxmltree::Error) -> Rejection {
     }
 }
 
-/// Whether a stylesheet instruction appears before the root element.
-pub(crate) fn stylesheet_pi(document: &Document<'_>) -> bool {
+/// The nodes before the root element: instructions, comments, whitespace.
+fn prolog<'a, 'input>(
+    document: &'a Document<'input>,
+) -> impl Iterator<Item = Node<'a, 'input>> + 'a {
     document
         .root()
         .children()
         .take_while(|node| !node.is_element())
+}
+
+/// Whether a stylesheet instruction appears before the root element.
+pub(crate) fn stylesheet_pi(document: &Document<'_>) -> bool {
+    prolog(document)
         .filter_map(|node| node.pi())
         .any(|pi| pi.target == "xml-stylesheet")
+}
+
+/// Whether the prolog carries the official stylesheet instruction: target
+/// `xml-stylesheet`, `type="text/xsl"`, and exactly [`OFFICIAL_STYLESHEET`].
+///
+/// The href is compared as a string and never resolved.
+pub(crate) fn official_stylesheet(document: &Document<'_>) -> bool {
+    prolog(document)
+        .filter_map(|node| node.pi())
+        .filter(|pi| pi.target == "xml-stylesheet")
+        .any(|pi| {
+            let pseudo = pseudo_attributes(pi.value.unwrap_or_default());
+            pseudo.as_ref().is_some_and(|pairs| {
+                let value = |name: &str| {
+                    pairs
+                        .iter()
+                        .find(|(key, _)| *key == name)
+                        .map(|(_, value)| *value)
+                };
+                value("type") == Some("text/xsl") && value("href") == Some(OFFICIAL_STYLESHEET)
+            })
+        })
+}
+
+/// Whether a comment appears before the root element.
+pub(crate) fn prolog_comment(document: &Document<'_>) -> bool {
+    prolog(document).any(|node| node.is_comment())
+}
+
+/// Split `name="value" name='value' …` into pairs; `None` when malformed.
+fn pseudo_attributes(text: &str) -> Option<Vec<(&str, &str)>> {
+    let mut pairs = Vec::new();
+    let mut rest = text.trim_start();
+    while !rest.is_empty() {
+        let (name, after) = rest.split_once('=')?;
+        let name = name.trim();
+        let after = after.trim_start();
+        let quote = after.chars().next().filter(|c| *c == '"' || *c == '\'')?;
+        let (value, tail) = after[1..].split_once(quote)?;
+        if name.is_empty() || name.chars().any(char::is_whitespace) {
+            return None;
+        }
+        pairs.push((name, value));
+        rest = tail.trim_start();
+    }
+    Some(pairs)
 }
 
 /// Walk the parsed tree, enforcing the text and attribute limits.

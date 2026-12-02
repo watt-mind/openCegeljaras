@@ -195,8 +195,16 @@ fn write_element(element: &Element, depth: usize, declarations: &str, out: &mut 
     out.push_str(">\n");
 }
 
-/// Serialise a document: the XML declaration, then `root` declaring every
-/// namespace used anywhere in the tree.
+/// The producer comment: the program name and the crate version.
+pub(crate) const PRODUCER_COMMENT: &str = concat!(
+    "<!-- Program: openCegeljaras ",
+    env!("CARGO_PKG_VERSION"),
+    " -->"
+);
+
+/// Serialise a document: the XML declaration, the official stylesheet
+/// instruction, the producer comment, then `root` declaring every namespace
+/// used anywhere in the tree.
 #[must_use]
 pub fn serialise(root: &Element) -> String {
     let mut used = vec![false; Ns::ALL.len()];
@@ -210,6 +218,11 @@ pub fn serialise(root: &Element) -> String {
         declarations.push('"');
     }
     let mut out = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+    out.push_str("<?xml-stylesheet type=\"text/xsl\" href=\"");
+    out.push_str(crate::form::OFFICIAL_STYLESHEET);
+    out.push_str("\" ?>\n");
+    out.push_str(PRODUCER_COMMENT);
+    out.push('\n');
     write_element(root, 0, &declarations, &mut out);
     out
 }

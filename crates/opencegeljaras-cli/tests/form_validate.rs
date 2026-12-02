@@ -117,6 +117,7 @@ fn an_unreadable_input_is_refused_before_anything_is_verified() {
             "unparsed_lines",
             "values_redacted",
             "checks",
+            "warnings",
         ],
     );
     assert!(
@@ -219,6 +220,58 @@ fn a_missing_validator_is_reported_as_unavailable() {
     assert_eq!(data["validator"]["version"], Value::Null);
     assert_eq!(data["validator"]["exit_code"], Value::Null);
     assert_eq!(data["checks"]["xsd_conformance"], "not_performed");
+}
+
+#[test]
+fn a_form_without_the_official_prolog_is_warned_but_not_failed_for_it() {
+    let output = validate(
+        "forms/nevfoglalasi-conforming.xml",
+        &fixture("schemas/good"),
+        &["--json", "--xmllint", "/no/such/xmllint"],
+    );
+    assert_single_diagnostic(&output, "validator_unavailable", 5);
+    let data = &body(&output)["data"];
+    let codes: Vec<&str> = data["warnings"]
+        .as_array()
+        .expect("warnings are listed once the input is inspected")
+        .iter()
+        .map(|warning| warning["code"].as_str().expect("a warning code"))
+        .collect();
+    assert_eq!(codes, ["stylesheet_missing", "producer_comment_missing"]);
+    assert!(
+        data["warnings"][0]["message"]
+            .as_str()
+            .is_some_and(|message| message.contains(
+                "https://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101.xslt"
+            ))
+    );
+
+    let human = validate(
+        "forms/nevfoglalasi-conforming.xml",
+        &fixture("schemas/good"),
+        &["--xmllint", "/no/such/xmllint"],
+    );
+    let report = stdout(&human);
+    assert!(
+        report.contains("\nwarning: stylesheet_missing: "),
+        "{report}"
+    );
+    assert!(
+        report.contains("\nwarning: producer_comment_missing: "),
+        "{report}"
+    );
+}
+
+#[test]
+fn a_created_form_carries_the_official_prolog_and_raises_no_warning() {
+    let output = validate(
+        "create/cegbejegyzes-minta-kft.xml",
+        &fixture("schemas/good"),
+        &["--json", "--xmllint", "/no/such/xmllint"],
+    );
+    let data = &body(&output)["data"];
+    assert_eq!(data["input"]["stylesheet_pi"], true);
+    assert_eq!(data["warnings"], serde_json::json!([]));
 }
 
 #[test]

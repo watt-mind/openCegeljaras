@@ -184,6 +184,27 @@ fn titles_accept_fixed_values_or_egyeb_with_text() {
     assert!(!rules::is_title("ügyvezető", rules::TISZTSEGVISELO));
 }
 
+/// The declaration, the official stylesheet instruction, and the producer
+/// comment every created form starts with.
+const PROLOG: &str = concat!(
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n",
+    "<?xml-stylesheet type=\"text/xsl\" ",
+    "href=\"https://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101.xslt\" ?>\n",
+    "<!-- Program: openCegeljaras ",
+    env!("CARGO_PKG_VERSION"),
+    " -->\n"
+);
+
+#[test]
+fn created_forms_carry_the_official_stylesheet_and_the_producer_comment() {
+    let created = run(&minimal()).expect("the minimal spec is accepted");
+    let inspection = crate::form::inspect(created.xml.as_bytes(), &crate::form::Limits::default())
+        .expect("a created form is inspectable");
+    assert!(inspection.input.stylesheet_pi);
+    assert!(inspection.input.official_stylesheet);
+    assert!(inspection.input.prolog_comment);
+}
+
 #[test]
 fn serialiser_escapes_and_declares_only_used_namespaces() {
     let root = Element::parent(
@@ -195,7 +216,7 @@ fn serialiser_escapes_and_declares_only_used_namespaces() {
     assert_eq!(
         xml,
         format!(
-            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<n:Nyomtatvány\n    xmlns:n=\"{}\"\n    xmlns:nev=\"{}\">\n  <nev:Név x=\"&quot;&amp;&lt;\">a&amp;b&lt;c&gt;\"d\"</nev:Név>\n</n:Nyomtatvány>\n",
+            "{PROLOG}<n:Nyomtatvány\n    xmlns:n=\"{}\"\n    xmlns:nev=\"{}\">\n  <nev:Név x=\"&quot;&amp;&lt;\">a&amp;b&lt;c&gt;\"d\"</nev:Név>\n</n:Nyomtatvány>\n",
             Ns::N.uri(),
             Ns::Nev.uri()
         )
@@ -216,7 +237,7 @@ fn minimal_spec_creates_a_document_with_a_digest() {
     assert!(
         created
             .xml
-            .starts_with("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<n:Nyomtatvány\n")
+            .starts_with(&format!("{PROLOG}<n:Nyomtatvány\n"))
     );
     assert!(
         created.xml.contains(

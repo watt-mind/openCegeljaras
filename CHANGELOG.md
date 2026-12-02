@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `form create` writes the official `xml-stylesheet` instruction
+  (`cegnyomtatvany-20260101.xslt`) and a producer comment naming
+  openCegeljaras and its version before the root element, as the
+  e-cégeljárás technical conditions expect. `form validate` adds
+  `data.warnings` (`stylesheet_missing`, `producer_comment_missing`) and
+  `warning:` report lines; they never change the exit code.
+
 - `form create` writes the registration request (cégbejegyzési kérelem) for
   a Kft founded by its members when the spec's `form` is
   `cegbejegyzesi_kerelem`: Adatlap with applicant, ÁFA statement, optional

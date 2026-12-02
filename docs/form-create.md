@@ -158,15 +158,21 @@ they are not an XSD validator, and passing them is not conformance.
 ## Output
 
 The XML is UTF-8 with the declaration `<?xml version="1.0"
-encoding="UTF-8"?>`, LF line ends, two-space indentation of element-only
-content, no whitespace inside simple content, and a final newline. Every
-namespace used is declared once on `n:Nyomtatvány`, in a fixed order, with
-the prefixes of the official variant schema; unused namespaces are not
-declared. Elements follow XSD sequence order regardless of spec key order;
-the fixed `rovat` and `fejléc` attributes are always written. Text and
-attribute values escape `&`, `<`, `>`, and in attributes `"`. Identical
-spec bytes give identical output bytes on every platform: no clock, no
-environment, no randomness.
+encoding="UTF-8"?>`, then the official stylesheet instruction
+`<?xml-stylesheet type="text/xsl"
+href="https://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101.xslt"
+?>` that the e-cégeljárás technical conditions expect, then the recommended
+producer comment `<!-- Program: openCegeljaras VERSION -->` with the crate
+version, so the golden files change when the version does. The stylesheet
+is named, never fetched. The document uses LF line ends, two-space
+indentation of element-only content, no whitespace inside simple content,
+and a final newline. Every namespace used is declared once on
+`n:Nyomtatvány`, in a fixed order, with the prefixes of the official variant
+schema; unused namespaces are not declared. Elements follow XSD sequence
+order regardless of spec key order; the fixed `rovat` and `fejléc`
+attributes are always written. Text and attribute values escape `&`, `<`,
+`>`, and in attributes `"`. Identical spec bytes give identical output bytes
+on every platform: no clock, no environment, no randomness.
 
 `--out FILE` opens `FILE` with create-new semantics, so an existing file or
 symlink is never followed or replaced; on a write failure the partial file
