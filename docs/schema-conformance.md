@@ -357,7 +357,17 @@ xmllint that needs those fails closed as `validator_unavailable`.
 | `findings` | Array of `{ line, element, message }` in validator order; empty on exit 0; null before step 6 |
 | `findings_truncated`, `unparsed_lines`, `values_redacted` | Booleans and a count; null before step 6 |
 | `checks` | `well_formed`, `xsd_conformance`, `signature`, `authority_acceptance` |
+| `warnings` | Array of `{ code, message }` technical-conditions warnings about the prolog; null when the input was refused |
 | `notice` | Fixed text below |
+
+`warnings` never change the exit code, `ok`, or `xsd_conformance`. Two
+codes exist. `stylesheet_missing`: no
+`<?xml-stylesheet type="text/xsl"
+href="https://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101.xslt"
+?>` precedes the root element; the official technical conditions expect
+it. `producer_comment_missing`: no comment precedes the root element; the
+conditions recommend one naming the producing program and its version. The
+href is compared as a string and never fetched.
 
 Exit 0: conforming; `checks.xsd_conformance = "passed"`, `ok: true`. The
 `notice` reads "XSD conformance of one form against the pinned 2026 graph
@@ -385,7 +395,8 @@ Human output prints the `form inspect` lines, then `bundle:` (verified /
 form closure verified / unverified), `validator:` (name and version or
 `none`), `xsd conformance:`, one indented line per finding as
 `line N element "NAME": "MESSAGE"` with both strings as escaped JSON
-literals, then the unchanged boundary lines.
+literals, one `warning: CODE: MESSAGE` line per warning, then the
+unchanged boundary lines.
 
 ### Determinism and safety
 

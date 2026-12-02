@@ -250,6 +250,36 @@ impl<'a> Outcome<'a> {
     }
 }
 
+/// One technical-conditions warning: never fatal, never a conformance result.
+struct Warning {
+    /// The stable machine-readable code.
+    code: &'static str,
+    /// The fixed message. It never names a path or a document value.
+    message: &'static str,
+}
+
+/// The technical-conditions warnings the inspected prolog gives rise to.
+///
+/// The official e-cégeljárás conditions expect the official stylesheet
+/// instruction and recommend a comment naming the producing program. Neither
+/// is part of the XSD, so a missing one is a warning, not a finding.
+fn warnings(inspection: &Inspection) -> Vec<Warning> {
+    let mut warnings = Vec::new();
+    if !inspection.input.official_stylesheet {
+        warnings.push(Warning {
+            code: "stylesheet_missing",
+            message: "the official xml-stylesheet instruction (type=\"text/xsl\", href=\"https://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101.xslt\") does not precede the root element",
+        });
+    }
+    if !inspection.input.prolog_comment {
+        warnings.push(Warning {
+            code: "producer_comment_missing",
+            message: "no comment naming the producing program and its version precedes the root element",
+        });
+    }
+    warnings
+}
+
 /// Cut an untrusted string to a fixed number of Unicode scalar values.
 fn cut(text: &str, limit: usize) -> String {
     let mut kept: String = text.chars().take(limit).collect();
@@ -437,6 +467,13 @@ fn data(outcome: &Outcome<'_>) -> Value {
         })
     };
     object.insert("checks".to_owned(), checks);
+    let listed = outcome.inspection.map(|inspection| {
+        warnings(inspection)
+            .iter()
+            .map(|warning| json!({ "code": warning.code, "message": warning.message }))
+            .collect::<Vec<Value>>()
+    });
+    object.insert("warnings".to_owned(), json!(listed));
     object.insert("notice".to_owned(), json!(NOTICE));
     Value::Object(object)
 }
@@ -468,6 +505,9 @@ fn report(outcome: &Outcome<'_>, inspection: &Inspection) -> String {
         if findings.truncated {
             report.push_str("  …\n");
         }
+    }
+    for warning in warnings(inspection) {
+        report.push_str(&format!("warning: {}: {}\n", warning.code, warning.message));
     }
     report.push_str("verification: not performed\nsubmission: not performed\n");
     report

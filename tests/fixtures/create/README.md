@@ -18,7 +18,9 @@ from a client dossier or from ignored private material.
 On **2026-12-01**, against a mirror of the pinned bundle that `schemas verify`
 reported fully verified, `xmllint --nonet --noout --schema
 cegnyomtatvany-20260101.xsd` (libxml2 2.9.13) accepted all three
-change-registration golden XML files and both founding golden files. That is
+change-registration golden XML files and both founding golden files. On
+**2026-12-02** the same check accepted them again after the official
+stylesheet instruction and the producer comment were added. That is
 recorded evidence that an ignored test can re-run with
 `OPENCEGELJARAS_SCHEMA_BUNDLE`; it is not the technical conditions, not a
 signature check, and not acceptance by any authority.

@@ -170,8 +170,56 @@ fn stylesheet_instructions_and_schema_hints_are_reported_but_never_resolved() {
     );
     let inspection = inspected(&text);
     assert!(inspection.input.stylesheet_pi);
+    assert!(!inspection.input.official_stylesheet);
+    assert!(!inspection.input.prolog_comment);
     assert!(inspection.input.schema_location_declared);
     assert_eq!(inspection.structure.attributes, 1);
+}
+
+#[test]
+fn only_the_exact_official_stylesheet_instruction_counts_as_official() {
+    let root = format!("<n:Nyomtatvány xmlns:n=\"{WRAPPER_NAMESPACE}\"/>");
+    for (prolog, official, comment) in [
+        (
+            format!(
+                "<?xml-stylesheet type=\"text/xsl\" href=\"{OFFICIAL_STYLESHEET}\" ?><!-- p -->"
+            ),
+            true,
+            true,
+        ),
+        (
+            format!("<!-- p --><?xml-stylesheet href='{OFFICIAL_STYLESHEET}' type='text/xsl'?>"),
+            true,
+            true,
+        ),
+        (
+            format!("<?xml-stylesheet type=\"text/css\" href=\"{OFFICIAL_STYLESHEET}\"?>"),
+            false,
+            false,
+        ),
+        (
+            "<?xml-stylesheet type=\"text/xsl\" href=\"https://example.invalid/x.xslt\"?>"
+                .to_owned(),
+            false,
+            false,
+        ),
+        (
+            format!("<?xml-stylesheet type=\"text/xsl\" href=\"{OFFICIAL_STYLESHEET}?>"),
+            false,
+            false,
+        ),
+        (
+            format!("<?other type=\"text/xsl\" href=\"{OFFICIAL_STYLESHEET}\"?>"),
+            false,
+            false,
+        ),
+    ] {
+        let inspection = inspected(&format!("{prolog}{root}"));
+        assert_eq!(inspection.input.official_stylesheet, official, "{prolog}");
+        assert_eq!(inspection.input.prolog_comment, comment, "{prolog}");
+    }
+    let trailing = inspected(&format!("{root}<!-- after -->"));
+    assert!(!trailing.input.prolog_comment);
 }
 
 #[test]

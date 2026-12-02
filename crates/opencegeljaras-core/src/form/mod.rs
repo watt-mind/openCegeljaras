@@ -18,7 +18,7 @@ pub use fields::{
     DIFF_NOTICE, Diff, FIELD_LIMIT, FIELDS_NOTICE, Field, FieldKind, FieldList, Listing,
     PATH_LIMIT, Path, VALUE_LIMIT, diff,
 };
-pub use tree::{PROFILE, WRAPPER_NAMESPACE};
+pub use tree::{OFFICIAL_STYLESHEET, PROFILE, WRAPPER_NAMESPACE};
 
 /// The UTF-8 label, normalised as it is reported.
 pub const UTF_8_LABEL: &str = "UTF-8";
@@ -176,6 +176,12 @@ pub struct InputFacts {
     pub encoding: &'static str,
     /// Whether an `xml-stylesheet` instruction precedes the root element.
     pub stylesheet_pi: bool,
+    /// Whether the prolog carries the official stylesheet instruction
+    /// (`type="text/xsl"`, href [`OFFICIAL_STYLESHEET`]); never resolved.
+    pub official_stylesheet: bool,
+    /// Whether a comment precedes the root element, where form programs
+    /// name themselves.
+    pub prolog_comment: bool,
     /// Whether any element carries an XSI schema-location hint.
     pub schema_location_declared: bool,
 }
@@ -471,6 +477,8 @@ fn inspect_document(
             xml_declaration: input.xml_declaration,
             encoding: input.encoding,
             stylesheet_pi: tree::stylesheet_pi(document),
+            official_stylesheet: tree::official_stylesheet(document),
+            prolog_comment: tree::prolog_comment(document),
             schema_location_declared,
         },
         root: tree::root_facts(document),
