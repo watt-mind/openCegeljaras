@@ -8,7 +8,12 @@
   e-cégeljárás technical conditions expect. `form validate` adds
   `data.warnings` (`stylesheet_missing`, `producer_comment_missing`) and
   `warning:` report lines; they never change the exit code.
-
+- `form validate --engine jdk` validates with the JDK's built-in XSD
+  validator (Xerces) through an embedded single-file Java helper, against the
+  verified `--bundle` or the official
+  `cegnyomtatvany-20260101-java9-1.0.34.jar` (`--official-jar`, SHA-256
+  pinned, not vendored). Schema locations resolve only inside the mirror or
+  jar. Findings report line, column, and the Xerces error key.
 - `form create` writes the registration request (cégbejegyzési kérelem) for
   a Kft founded by its members when the spec's `form` is
   `cegbejegyzesi_kerelem`: Adatlap with applicant, ÁFA statement, optional

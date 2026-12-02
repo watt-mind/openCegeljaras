@@ -13,11 +13,12 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use clap::Args;
+use clap::{Args, ValueEnum};
 use opencegeljaras_core::form::{self as core_form, Failure, FormStatus, Inspection, Limits};
 use serde_json::{Map, Value, json};
 
 use crate::form;
+use crate::jdk;
 use crate::output::{
     CommandError, CommandResult, failure, output, quoted, success, write_diagnostic, write_json,
     write_text,
@@ -128,14 +129,40 @@ const FACET_NAMES: &[&str] = &[
     "explicitTimezone",
 ];
 
+/// The XSD engine `form validate` runs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub(crate) enum Engine {
+    /// libxml2's `xmllint`, the default.
+    Xmllint,
+    /// The JDK's built-in (Xerces) validator, through an embedded helper.
+    Jdk,
+}
+
 /// Arguments of `opencegeljaras form validate`.
 #[derive(Debug, Args)]
 pub(crate) struct ValidateArgs {
     /// Path of the local form file to validate. `-` is an ordinary name.
     path: PathBuf,
     /// Directory mirroring every pinned URL as `<host>/<path>`.
-    #[arg(long, value_name = "DIR")]
-    bundle: PathBuf,
+    #[arg(
+        long,
+        value_name = "DIR",
+        required_unless_present = "official_jar",
+        conflicts_with = "official_jar"
+    )]
+    bundle: Option<PathBuf>,
+    /// The XSD engine: `xmllint` (libxml2) or `jdk` (the JDK's Xerces).
+    #[arg(long, value_enum, default_value_t = Engine::Xmllint)]
+    engine: Engine,
+    /// With `--engine jdk`: read the schemas from the official
+    /// `cegnyomtatvany-20260101-java9-1.0.34.jar` (SHA-256 pinned) instead of
+    /// a bundle.
+    #[arg(long, value_name = "FILE")]
+    official_jar: Option<PathBuf>,
+    /// With `--engine jdk`: path of the `java` executable (JDK 11 or later)
+    /// to run instead of the one on `PATH`.
+    #[arg(long, value_name = "EXE")]
+    java: Option<PathBuf>,
     /// Read the manifest from this local file instead of the compiled one.
     #[arg(long, value_name = "FILE")]
     manifest: Option<PathBuf>,
@@ -150,10 +177,24 @@ pub(crate) struct ValidateArgs {
     json: bool,
 }
 
+impl ValidateArgs {
+    /// Whether the engine-specific options match the chosen engine.
+    pub(crate) fn coherent(&self) -> bool {
+        match self.engine {
+            Engine::Xmllint => self.official_jar.is_none() && self.java.is_none(),
+            Engine::Jdk => self.xmllint.is_none(),
+        }
+    }
+}
+
 /// One reported schema violation, already cut and redacted.
 struct Finding {
     /// Line of the temporary document copy the validator named.
     line: u64,
+    /// The column, reported by the JDK engine only.
+    column: Option<u64>,
+    /// The Xerces error key, reported by the JDK engine only.
+    key: Option<String>,
     /// The element name the validator named, cut to a fixed length.
     element: String,
     /// The validator's message, redacted unless values were requested.
@@ -181,6 +222,8 @@ enum ValidateError {
     BundleUnverified,
     /// No supported validator could be located, spawned, or version-checked.
     ValidatorUnavailable,
+    /// No usable `java` could be located or run for the JDK engine.
+    JavaUnavailable,
     /// A supported validator ran but produced no conformance result.
     ValidatorFailed,
 }
@@ -191,7 +234,7 @@ impl ValidateError {
         match self {
             Self::Nonconformant => "nonconformant",
             Self::BundleUnverified => "bundle_unverified",
-            Self::ValidatorUnavailable => "validator_unavailable",
+            Self::ValidatorUnavailable | Self::JavaUnavailable => "validator_unavailable",
             Self::ValidatorFailed => "validator_failed",
         }
     }
@@ -204,6 +247,7 @@ impl ValidateError {
                 "the schema bundle's form closure does not match the pinned manifest"
             }
             Self::ValidatorUnavailable => SUPPORTED_VALIDATORS,
+            Self::JavaUnavailable => jdk_engine::SUPPORTED_JAVA,
             Self::ValidatorFailed => "the validator did not produce a conformance result",
         }
     }
@@ -233,6 +277,10 @@ struct Outcome<'a> {
     conformance: &'static str,
     /// Whether no supported validator could be run, for the report's hint.
     unavailable: bool,
+    /// The fixed notice of the engine that ran or would have run.
+    notice: &'static str,
+    /// The engine's `validator_unavailable` hint for the report.
+    hint: &'static str,
 }
 
 impl<'a> Outcome<'a> {
@@ -246,6 +294,8 @@ impl<'a> Outcome<'a> {
             findings: None,
             conformance: "not_performed",
             unavailable: false,
+            notice: NOTICE,
+            hint: SUPPORTED_VALIDATORS,
         }
     }
 }
@@ -330,7 +380,13 @@ pub(crate) fn validate(args: &ValidateArgs) -> CommandResult {
 
 /// Steps 2 to 7: verify the bundle, locate the validator, and run it once.
 fn conform(outcome: &mut Outcome<'_>, bytes: &[u8], args: &ValidateArgs) -> CommandResult {
-    let check = match schemas::check_bundle(&args.bundle, args.manifest.as_deref()) {
+    if args.engine == Engine::Jdk {
+        return jdk_engine::conform(outcome, bytes, args);
+    }
+    let Some(bundle) = args.bundle.as_deref() else {
+        return Err(CommandError::Reported(3));
+    };
+    let check = match schemas::check_bundle(bundle, args.manifest.as_deref()) {
         Ok(check) => check,
         Err(BundleProblem::Internal) => return Err(CommandError::Reported(3)),
         Err(BundleProblem::Refused(error)) => {
@@ -427,6 +483,7 @@ fn data(outcome: &Outcome<'_>) -> Value {
     let mut object = outcome.facts.clone();
     object.insert("bundle".to_owned(), outcome.bundle.clone());
     object.insert("validator".to_owned(), outcome.validator.clone());
+    let jdk = outcome.validator["name"] == jdk::VALIDATOR_NAME;
     match &outcome.findings {
         None => {
             for key in [
@@ -443,11 +500,20 @@ fn data(outcome: &Outcome<'_>) -> Value {
                 .items
                 .iter()
                 .map(|finding| {
-                    json!({
-                        "line": finding.line,
-                        "element": finding.element,
-                        "message": finding.message,
-                    })
+                    if jdk {
+                        json!({
+                            "line": finding.line,
+                            "column": finding.column,
+                            "key": finding.key,
+                            "message": finding.message,
+                        })
+                    } else {
+                        json!({
+                            "line": finding.line,
+                            "element": finding.element,
+                            "message": finding.message,
+                        })
+                    }
                 })
                 .collect();
             object.insert("findings".to_owned(), Value::Array(listed));
@@ -474,7 +540,7 @@ fn data(outcome: &Outcome<'_>) -> Value {
             .collect::<Vec<Value>>()
     });
     object.insert("warnings".to_owned(), json!(listed));
-    object.insert("notice".to_owned(), json!(NOTICE));
+    object.insert("notice".to_owned(), json!(outcome.notice));
     Value::Object(object)
 }
 
@@ -487,7 +553,7 @@ fn report(outcome: &Outcome<'_>, inspection: &Inspection) -> String {
         validator_verdict(&outcome.validator)
     ));
     if outcome.unavailable {
-        report.push_str(&format!("  {SUPPORTED_VALIDATORS}\n"));
+        report.push_str(&format!("  {}\n", outcome.hint));
     }
     report.push_str(&format!(
         "xsd conformance: {}\n",
@@ -495,12 +561,20 @@ fn report(outcome: &Outcome<'_>, inspection: &Inspection) -> String {
     ));
     if let Some(findings) = &outcome.findings {
         for finding in &findings.items {
-            report.push_str(&format!(
-                "  line {} element {}: {}\n",
-                finding.line,
-                quoted(&finding.element),
-                quoted(&finding.message)
-            ));
+            match (&finding.key, finding.column) {
+                (Some(key), Some(column)) => report.push_str(&format!(
+                    "  line {} column {column} {}: {}\n",
+                    finding.line,
+                    quoted(key),
+                    quoted(&finding.message)
+                )),
+                _ => report.push_str(&format!(
+                    "  line {} element {}: {}\n",
+                    finding.line,
+                    quoted(&finding.element),
+                    quoted(&finding.message)
+                )),
+            }
         }
         if findings.truncated {
             report.push_str("  …\n");
@@ -515,6 +589,13 @@ fn report(outcome: &Outcome<'_>, inspection: &Inspection) -> String {
 
 /// How a bundle verification turned out, in one word or phrase.
 fn bundle_verdict(bundle: &Value) -> &'static str {
+    if let Some(verified) = bundle["official_jar"]["verified"].as_bool() {
+        return if verified {
+            "official jar verified"
+        } else {
+            "official jar unverified"
+        };
+    }
     let results = &bundle["bundle"];
     match results.get("verified").and_then(Value::as_bool) {
         None => "not performed",
@@ -531,9 +612,11 @@ fn bundle_verdict(bundle: &Value) -> &'static str {
 
 /// The validator name and version, or `none` when none was established.
 fn validator_verdict(validator: &Value) -> String {
-    match validator.get("version").and_then(Value::as_u64) {
-        None => String::from("none"),
-        Some(version) => format!("{VALIDATOR_NAME} {version}"),
+    let name = validator["name"].as_str().unwrap_or(VALIDATOR_NAME);
+    match &validator["version"] {
+        Value::Number(version) => format!("{name} {version}"),
+        Value::String(version) => format!("{name} {version}"),
+        _ => String::from("none"),
     }
 }
 
@@ -573,6 +656,8 @@ fn collect(stderr: &str, show_values: bool) -> Findings {
         };
         findings.items.push(Finding {
             line: number,
+            column: None,
+            key: None,
             element: cut(element, ELEMENT_SCALARS),
             message: cut(&message, MESSAGE_SCALARS),
         });
@@ -681,6 +766,8 @@ fn is_qualified_name(content: &str) -> bool {
     };
     !namespace.contains('{') && !local.chars().any(char::is_whitespace)
 }
+
+mod jdk_engine;
 
 #[cfg(test)]
 mod tests;

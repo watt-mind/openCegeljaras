@@ -99,6 +99,12 @@ Windows; on Linux they fail rather than skip when `xmllint` is absent, and CI
 installs `libxml2-utils` on the Linux test job. Every test scratch directory is
 removed when its test ends.
 
+The `--engine jdk` tests run the embedded Java helper for real whenever a
+`java` is on `PATH` (CI runners ship one) and skip those cases otherwise. Two
+more `#[ignore]` tests validate a created golden form under the JDK against
+`OPENCEGELJARAS_SCHEMA_BUNDLE` and against the official jar named by
+`OPENCEGELJARAS_OFFICIAL_JAR`.
+
 Two tests marked `#[ignore]` use a real mirror named by
 `OPENCEGELJARAS_SCHEMA_BUNDLE`: one verifies the mirror, the other validates
 the two real form fixtures against it. Run them with

@@ -112,6 +112,15 @@ directory as `document.xml`, and the validator is spawned once there with a
 cleared environment and exactly `--nonet --noout --schema ROOT document.xml`.
 Nothing the document names is ever resolved and no catalog is used.
 
+`--engine jdk` runs the JDK's built-in XSD validator (Xerces) instead, through
+a small embedded Java helper and a `java` (JDK 11+) on `PATH` or named with
+`--java EXE`. It takes the schemas from the verified `--bundle` or from the
+official jar with `--official-jar FILE`; download
+`cegnyomtatvany-20260101-java9-1.0.34.jar` from
+<https://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101-java9-1.0.34.jar>.
+Its SHA-256 is pinned and it is not vendored. No schema location is ever
+fetched. See [docs/schema-conformance.md](docs/schema-conformance.md).
+
 Exit 0 means the form conforms to the pinned 2026 graph as that libxml2 version
 interprets it. It is **not** the technical conditions, **not** a signature
 check, and **not** acceptance by any authority. Exit 4 means a check was

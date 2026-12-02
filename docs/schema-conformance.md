@@ -472,6 +472,75 @@ package 3's core takes bytes and returns digests and import edges; the CLI
 walks nothing and opens only manifest-mapped files. Package 4's process
 adapter lives entirely in the CLI.
 
+## Package 5: the opt-in JDK engine
+
+`form validate PATH --engine jdk` runs the same steps with the JDK's
+built-in XSD validator (Xerces) instead of libxml2, as a second opinion
+closer to the Java side of e-cégeljárás. The default engine stays
+`xmllint`, and its output is unchanged.
+
+Schemas come from one of two sources:
+
+- `--bundle DIR`: the verified mirror, checked exactly as for `xmllint`.
+- `--official-jar FILE`: the official
+  `cegnyomtatvany-20260101-java9-1.0.34.jar`, published at
+  <https://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101-java9-1.0.34.jar>.
+  It holds the 2026-01-01 XSDs, an OASIS catalog, and JAXB bindings; it
+  has no business-rule validator. The jar is read under a 16 MiB limit and
+  its SHA-256 must equal the pinned
+  `3d8fe67f9bd5f4767e0f11284343c3a4e0b6933eb9572ab43c42fddcdcca0d65`
+  (fetched 2026-12-02); otherwise the run stops with `bundle_unverified`
+  before Java starts; an unreadable or oversized jar exits 1 with
+  `bundle_unreadable`. Its XSDs differ from the published files only in line
+  endings (LF instead of CRLF), so they are not a `--bundle` mirror. The
+  jar is not vendored: download it yourself.
+
+`java` (JDK 11 or later, for single-file source launch) is the first on
+`PATH` or the one named with `--java EXE`; its last link is not followed,
+so version-manager shims work. An embedded single-file helper,
+`FormValidator.java`, the accepted document bytes, and for the jar source a
+private copy of the verified jar, are written into a private temporary
+directory, and `java FormValidator.java MODE SOURCE ENTRY document.xml` is
+spawned once there with a cleared environment (`PATH`, `JAVA_HOME`, and on
+Windows the system variables). The helper:
+
+- resolves every schema location inside the mirror or the jar: relative
+  locations against their base, `http(s)://HOST/PATH` to `DIR/HOST/PATH` for
+  a mirror or, for the official host, to the jar root, and otherwise the
+  jar's catalog by namespace; anything else fails the run
+  (`validator_failed`) instead of being fetched;
+- enables secure processing, forbids external DTDs, restricts schema access
+  to `file` and `jar`, and gives the document validator no schema access at
+  all, so `xsi:schemaLocation` hints are never followed;
+- reports `version`, `finding`, and `result` records on standard error,
+  which the CLI parses strictly.
+
+`--xmllint` is refused with `--engine jdk`, and `--official-jar` and
+`--java` without it (usage error, exit 2). `--bundle` and `--official-jar`
+exclude each other.
+
+Output differs from the xmllint engine only here:
+
+| Field | Content |
+| :--- | :--- |
+| `bundle` | For `--official-jar`: `{ official_jar: { name, url, expected_sha256, sha256, bytes, verified } }` |
+| `validator` | `{ name: "jdk", version, exit_code }` with `version` the `java.version` string |
+| `findings` | Array of `{ line, column, key, message }`; `key` is the Xerces error key such as `cvc-pattern-valid`; `message` is `message redacted` unless `--show-values` |
+| `notice` | "XSD conformance of one form against the pinned 2026 graph as interpreted by the named JDK's built-in validator; not the technical conditions, not a signature check, not acceptance" |
+
+Human output says `bundle: official jar verified` (or `unverified`),
+`validator: jdk VERSION`, and one `line N column C "KEY": "MESSAGE"` line
+per finding. A missing or failing `java` exits 5 with
+`validator_unavailable` and the hint "no java could be run: a JDK 11 or
+later is required; name one with --java EXE". A run that does not finish
+within 60 seconds is also reported as `validator_unavailable`.
+
+Tests: the protocol parser always; the real helper against the synthetic
+mini graph (conforming, nonconforming, and an import outside the mirror)
+whenever `java` is on `PATH`; refusal paths without Java; and two
+`#[ignore]` tests that validate a created golden form against
+`OPENCEGELJARAS_SCHEMA_BUNDLE` and `OPENCEGELJARAS_OFFICIAL_JAR`.
+
 ## Capability advertisement
 
 After package 3: `operations: ["form inspect", "schemas list", "schemas
