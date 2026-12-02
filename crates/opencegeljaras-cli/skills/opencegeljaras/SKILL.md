@@ -156,6 +156,14 @@ copied into a private temporary directory, the child is spawned there with a
 cleared environment and a fixed argument list, and nothing the document names
 is ever resolved.
 
+For a second opinion from the Java side, add `--engine jdk`: the JDK's own
+XSD validator runs through an embedded helper, with `--java EXE` or the
+`java` on `PATH` (JDK 11+), against the verified `--bundle` or, with
+`--official-jar FILE`, the official
+`cegnyomtatvany-20260101-java9-1.0.34.jar` whose SHA-256 is pinned. Its
+findings carry `line`, `column`, `key`, and `message`. Never download the
+jar yourself unless the operator asked; never pass `--show-values` unasked.
+
 Read `data.checks.xsd_conformance`, not the exit code alone. Exit 0 with
 `passed` means the form conforms to the pinned 2026 graph as the named libxml2
 version interprets it. That is **not** the technical conditions, **not** a

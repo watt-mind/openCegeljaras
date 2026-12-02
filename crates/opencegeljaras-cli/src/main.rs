@@ -3,6 +3,7 @@
 mod create;
 mod fields;
 mod form;
+mod jdk;
 mod output;
 mod schemas;
 mod validate;
@@ -205,6 +206,9 @@ fn run() -> u8 {
         Command::Form {
             command: FormCommand::Inspect(args),
         } => form::inspect(&args),
+        Command::Form {
+            command: FormCommand::Validate(args),
+        } if !args.coherent() => return usage_error(&raw_args),
         Command::Form {
             command: FormCommand::Validate(args),
         } => validate::validate(&args),

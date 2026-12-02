@@ -132,10 +132,10 @@ fn canonical_file(path: &Path) -> Option<PathBuf> {
     canonical.is_file().then_some(canonical)
 }
 
-/// Apply the environment allowlist to a command about to be spawned.
-fn clear_environment(command: &mut Command) {
+/// Apply the environment allowlist, plus `extra` names, to a command.
+fn clear_environment(command: &mut Command, extra: &[&str]) {
     command.env_clear();
-    for name in ENVIRONMENT_ALLOWLIST {
+    for name in ENVIRONMENT_ALLOWLIST.iter().chain(extra) {
         if let Some(value) = std::env::var_os(name) {
             command.env(name, value);
         }
@@ -201,8 +201,12 @@ fn collect_until(reader: JoinHandle<Vec<u8>>, deadline: Option<Instant>) -> Opti
 ///
 /// `None` covers a failed spawn, a timeout, and standard error that stayed
 /// open past the deadline alike; no child is left behind in any of them.
-fn execute(command: &mut Command, timeout: Duration) -> Option<(Option<i32>, String)> {
-    clear_environment(command);
+pub(crate) fn execute(
+    command: &mut Command,
+    extra_environment: &[&str],
+    timeout: Duration,
+) -> Option<(Option<i32>, String)> {
+    clear_environment(command, extra_environment);
     let mut child = command
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -244,6 +248,7 @@ fn supported_version(exe: &Path, directory: &Path, timeout: Duration) -> Result<
     let unavailable = |version| AdapterError::Unavailable { version };
     let (_, report) = execute(
         Command::new(exe).current_dir(directory).arg("--version"),
+        &[],
         timeout,
     )
     .ok_or_else(|| unavailable(None))?;
@@ -300,7 +305,7 @@ pub(crate) fn run(
         .arg("--schema")
         .arg(root)
         .arg(DOCUMENT_NAME);
-    let (code, stderr) = execute(&mut command, timeout).ok_or_else(|| failed(None))?;
+    let (code, stderr) = execute(&mut command, &[], timeout).ok_or_else(|| failed(None))?;
     if stderr.lines().any(reports_incomplete_graph) {
         return Err(failed(code));
     }
