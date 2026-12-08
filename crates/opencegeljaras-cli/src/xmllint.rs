@@ -100,6 +100,12 @@ pub(crate) struct Run {
 /// The result is canonicalised so that the spawned program is fixed before the
 /// child is created, and so that no relative name is resolved twice.
 pub(crate) fn locate(explicit: Option<&Path>) -> Option<PathBuf> {
+    locate_executable(explicit, EXECUTABLE)
+}
+
+/// Locate one named tool: the explicit path if given, else the first
+/// `executable` on `PATH`, canonicalised like [`locate`].
+pub(crate) fn locate_executable(explicit: Option<&Path>, executable: &str) -> Option<PathBuf> {
     if let Some(path) = explicit {
         return canonical_file(path);
     }
@@ -108,7 +114,7 @@ pub(crate) fn locate(explicit: Option<&Path>) -> Option<PathBuf> {
         if directory.as_os_str().is_empty() {
             continue;
         }
-        for name in candidate_names() {
+        for name in candidate_names(executable) {
             if let Some(found) = canonical_file(&directory.join(name)) {
                 return Some(found);
             }
@@ -118,10 +124,10 @@ pub(crate) fn locate(explicit: Option<&Path>) -> Option<PathBuf> {
 }
 
 /// The executable file names tried in one `PATH` directory.
-fn candidate_names() -> Vec<String> {
-    let mut names = vec![EXECUTABLE.to_owned()];
+fn candidate_names(executable: &str) -> Vec<String> {
+    let mut names = vec![executable.to_owned()];
     if cfg!(windows) {
-        names.push(format!("{EXECUTABLE}.exe"));
+        names.push(format!("{executable}.exe"));
     }
     names
 }

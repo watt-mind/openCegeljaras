@@ -203,6 +203,10 @@ fn created_forms_carry_the_official_stylesheet_and_the_producer_comment() {
     assert!(inspection.input.stylesheet_pi);
     assert!(inspection.input.official_stylesheet);
     assert!(inspection.input.prolog_comment);
+    assert_eq!(
+        inspection.input.root_schema_location,
+        crate::form::RootSchemaLocation::Official
+    );
 }
 
 #[test]
@@ -216,9 +220,11 @@ fn serialiser_escapes_and_declares_only_used_namespaces() {
     assert_eq!(
         xml,
         format!(
-            "{PROLOG}<n:Nyomtatvány\n    xmlns:n=\"{}\"\n    xmlns:nev=\"{}\">\n  <nev:Név x=\"&quot;&amp;&lt;\">a&amp;b&lt;c&gt;\"d\"</nev:Név>\n</n:Nyomtatvány>\n",
+            "{PROLOG}<n:Nyomtatvány\n    xmlns:n=\"{}\"\n    xmlns:nev=\"{}\"\n    xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n    xsi:schemaLocation=\"{} {}\">\n  <nev:Név x=\"&quot;&amp;&lt;\">a&amp;b&lt;c&gt;\"d\"</nev:Név>\n</n:Nyomtatvány>\n",
             Ns::N.uri(),
-            Ns::Nev.uri()
+            Ns::Nev.uri(),
+            crate::form::WRAPPER_NAMESPACE,
+            crate::form::WRAPPER_SCHEMA
         )
     );
 }

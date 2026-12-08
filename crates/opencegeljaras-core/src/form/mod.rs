@@ -18,7 +18,7 @@ pub use fields::{
     DIFF_NOTICE, Diff, FIELD_LIMIT, FIELDS_NOTICE, Field, FieldKind, FieldList, Listing,
     PATH_LIMIT, Path, VALUE_LIMIT, diff,
 };
-pub use tree::{OFFICIAL_STYLESHEET, PROFILE, WRAPPER_NAMESPACE};
+pub use tree::{OFFICIAL_STYLESHEET, PROFILE, WRAPPER_NAMESPACE, WRAPPER_SCHEMA};
 
 /// The UTF-8 label, normalised as it is reported.
 pub const UTF_8_LABEL: &str = "UTF-8";
@@ -184,6 +184,35 @@ pub struct InputFacts {
     pub prolog_comment: bool,
     /// Whether any element carries an XSI schema-location hint.
     pub schema_location_declared: bool,
+    /// How the root's `xsi:schemaLocation` names the wrapper schema.
+    pub root_schema_location: RootSchemaLocation,
+}
+
+/// How the root element's `xsi:schemaLocation` names the wrapper schema.
+///
+/// The court's portal rejects a form whose root lacks the official pair
+/// even when the form conforms to the schema, so this is reported apart from
+/// XSD conformance, which never reads the attribute.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RootSchemaLocation {
+    /// The root carries no `xsi:schemaLocation`.
+    Absent,
+    /// It pairs [`WRAPPER_NAMESPACE`] with [`WRAPPER_SCHEMA`].
+    Official,
+    /// It is present but does not contain that pair.
+    Other,
+}
+
+impl RootSchemaLocation {
+    /// The stable machine-readable code.
+    #[must_use]
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::Absent => "absent",
+            Self::Official => "official",
+            Self::Other => "other",
+        }
+    }
 }
 
 /// The input facts established before a rejection.
@@ -480,6 +509,7 @@ fn inspect_document(
             official_stylesheet: tree::official_stylesheet(document),
             prolog_comment: tree::prolog_comment(document),
             schema_location_declared,
+            root_schema_location: tree::root_schema_location(document),
         },
         root: tree::root_facts(document),
         form: tree::classify(document),

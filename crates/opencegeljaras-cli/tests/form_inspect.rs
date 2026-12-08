@@ -203,6 +203,7 @@ fn a_recognized_form_reports_its_variant_and_boundaries() {
     assert_eq!(data["input"]["xml_declaration"], true);
     assert_eq!(data["input"]["stylesheet_pi"], false);
     assert_eq!(data["input"]["schema_location_declared"], false);
+    assert_eq!(data["input"]["root_schema_location"], "absent");
     assert_eq!(data["root"]["local_name"], "Nyomtatvány");
     assert_eq!(
         data["root"]["namespace"],
@@ -284,18 +285,19 @@ fn the_human_report_lists_the_contract_lines_in_order() {
     assert_eq!(lines[6], "xml declaration: true");
     assert_eq!(lines[7], "stylesheet pi: false");
     assert_eq!(lines[8], "schema location declared: false");
-    assert_eq!(lines[9], "elements: 7");
-    assert_eq!(lines[10], "max depth: 4");
-    assert_eq!(lines[11], "attributes: 0");
-    assert_eq!(lines[12], "text bytes: 105");
+    assert_eq!(lines[9], "root schema location: absent");
+    assert_eq!(lines[10], "elements: 7");
+    assert_eq!(lines[11], "max depth: 4");
+    assert_eq!(lines[12], "attributes: 0");
+    assert_eq!(lines[13], "text bytes: 105");
     assert_eq!(
-        lines[13],
+        lines[14],
         "sections: \"Adatlap\"×1, \"\\u00c1ltal\\u00e1nosAdatok\"×1, \
          \"C\\u00e9gform\\u00e1t\\u00f3lF\\u00fcgg\\u0151Adatok\"×1"
     );
-    assert_eq!(lines[14], "namespaces:");
+    assert_eq!(lines[15], "namespaces:");
     assert_eq!(
-        lines[15],
+        lines[16],
         "  \"http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/\
          cegbejegyzesiKerelem-20260101#\""
     );

@@ -5,8 +5,8 @@ use std::collections::BTreeSet;
 use roxmltree::{Document, Node, ParsingOptions};
 
 use crate::form::{
-    FormFacts, FormStatus, Limits, Rejection, RootFacts, Section, StructureFacts, Variant,
-    truncate_name,
+    FormFacts, FormStatus, Limits, Rejection, RootFacts, RootSchemaLocation, Section,
+    StructureFacts, Variant, truncate_name,
 };
 
 /// The XML Schema instance namespace whose location hints are never resolved.
@@ -21,6 +21,9 @@ pub const WRAPPER_NAMESPACE: &str =
 /// The official stylesheet the 2026 wrapper's technical conditions name.
 pub const OFFICIAL_STYLESHEET: &str =
     "https://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101.xslt";
+/// The schema document of the supported 2026 wrapper, as the court names it.
+pub const WRAPPER_SCHEMA: &str =
+    "http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101.xsd";
 /// Profile identifier reported for the supported wrapper.
 pub const PROFILE: &str = "form-2026";
 /// The largest number of distinct section names or namespaces reported.
@@ -201,6 +204,30 @@ fn declares_schema_location(node: Node<'_, '_>) -> bool {
                 "schemaLocation" | "noNamespaceSchemaLocation"
             )
     })
+}
+
+/// How the root element's `xsi:schemaLocation` names the wrapper schema.
+///
+/// The court's portal checks this attribute and rejects a form whose root
+/// does not pair [`WRAPPER_NAMESPACE`] with [`WRAPPER_SCHEMA`], even when the
+/// form conforms to the schema itself (observed 2026-12-08). Only that one
+/// pair is compared; nothing the attribute names is ever resolved.
+pub(crate) fn root_schema_location(document: &Document<'_>) -> RootSchemaLocation {
+    let Some(value) = document
+        .root_element()
+        .attribute((XSI_NAMESPACE, "schemaLocation"))
+    else {
+        return RootSchemaLocation::Absent;
+    };
+    let tokens: Vec<&str> = value.split_ascii_whitespace().collect();
+    let official = tokens
+        .chunks(2)
+        .any(|pair| pair == [WRAPPER_NAMESPACE, WRAPPER_SCHEMA]);
+    if official {
+        RootSchemaLocation::Official
+    } else {
+        RootSchemaLocation::Other
+    }
 }
 
 /// Facts about the root element, with document strings cut to a fixed length.

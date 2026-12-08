@@ -113,6 +113,20 @@ TEÁOR codes, fee amounts, or attachments for the attorney. The
 template-contract XML, legal-person members, and in-kind contributions are
 not supported.
 
+## Reading a court receipt
+
+`opencegeljaras receipt inspect RECEIPT.et3 --json [--dossier SUBMITTED.es3]`
+reads a company-court digital receipt (`.et3`). Needs `openszigno` (with
+signature-attached document extraction) and `pdftotext` on `PATH`, or
+`--openszigno` / `--pdftotext`. Read `data.check_result.outcome`
+(`accepted`, `rejected`, `unknown`), `data.acknowledgement.filing_id`,
+`data.check_result.errors[].lines`, and `data.checks`. Exit 0: accepted, no
+`Hiba,` lines. Exit 4 `filing_rejected`: the filing is deemed not submitted
+and deadlines keep running; tell the lawyer at once and quote the error
+lines. Exit 5: a tool is missing; the receipt was not judged. The receipt's
+signature is not verified here; run `openszigno verify` for that. Never
+acknowledge service or open the receipt in the portal on the user's behalf.
+
 ## Checking a schema bundle
 
 Run `opencegeljaras schemas list --json` to see the pinned schema manifest
@@ -170,7 +184,12 @@ version interprets it. That is **not** the technical conditions, **not** a
 signature check, and **not** acceptance: never call a conforming form valid,
 accepted, or filed. Exit 4 means a check was performed and failed: either the
 file is not a supported 2026 form, or `error.code` is `nonconformant` and
-`data.findings` lists `line`, `element`, and `message` for each violation.
+`data.findings` lists `line`, `element`, and `message` for each violation,
+or `error.code` is `schema_location_missing` or `schema_location_mismatch`:
+the form conforms, but its root does not carry the official
+`xsi:schemaLocation` pair, and the court's portal rejects such a form
+(`data.checks.schema_location` is `failed`). Tell the operator to add the
+value the message names; never call such a form ready to file.
 Exit 5 means a required check could not be performed at all — `bundle_unverified`,
 `validator_unavailable`, or `validator_failed` — and `xsd_conformance` stays
 `not_performed`; report it as "not checked", never as the form being wrong.

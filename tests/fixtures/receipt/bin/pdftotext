@@ -1,0 +1,5 @@
+#!/bin/sh
+# Synthetic stand-in for `pdftotext -layout -enc UTF-8 IN OUT`: drops the
+# fake PDF's first line and keeps the rest as the text.
+[ "$1" = -layout ] && [ "$3" = UTF-8 ] || exit 2
+sed 1d "$4" > "$5"

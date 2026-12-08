@@ -321,6 +321,7 @@ mod faked {
         assert_eq!(envelope["submitted"], false);
         let data = &envelope["data"];
         assert_eq!(data["checks"]["xsd_conformance"], "passed");
+        assert_eq!(data["checks"]["schema_location"], "passed");
         assert_eq!(data["checks"]["signature"], "not_performed");
         assert_eq!(data["checks"]["authority_acceptance"], "not_performed");
         assert_eq!(data["validator"]["version"], 20914);
@@ -339,6 +340,41 @@ mod faked {
         assert!(report.contains("\nbundle: verified\n"), "{report}");
         assert!(report.contains("\nvalidator: xmllint 20914\n"), "{report}");
         assert!(report.contains("\nxsd conformance: passed\n"), "{report}");
+    }
+
+    /// The 2026-12-08 rejection: XSD-conforming, but the root names no
+    /// schema. xmllint is given the schema explicitly and passes it, so the
+    /// check that fails is `schema_location`, at exit 4.
+    #[test]
+    fn a_conforming_form_without_the_root_schema_location_fails() {
+        let case = fake::case("cli-no-schema-location", "exit=0\n");
+        let exe = text(&case.exe);
+        let output = validate(
+            "forms/nevfoglalasi-no-schema-location.xml",
+            &fixture("schemas/good"),
+            &["--xmllint", &exe, "--json"],
+        );
+        assert_eq!(output.status.code(), Some(4), "{}", stderr(&output));
+        let body = body(&output);
+        assert_eq!(body["ok"], false);
+        assert_eq!(body["error"]["code"], "schema_location_missing");
+        let data = &body["data"];
+        assert_eq!(data["checks"]["xsd_conformance"], "passed");
+        assert_eq!(data["checks"]["schema_location"], "failed");
+        assert_eq!(data["input"]["root_schema_location"], "absent");
+        assert!(
+            stderr(&output).contains("schema_location_missing (exit 4)"),
+            "{}",
+            stderr(&output)
+        );
+
+        let human = validate(
+            "forms/nevfoglalasi-no-schema-location.xml",
+            &fixture("schemas/good"),
+            &["--xmllint", &exe],
+        );
+        assert_eq!(human.status.code(), Some(4));
+        assert!(stdout(&human).contains("schema location: failed\n"));
     }
 
     #[test]
@@ -491,6 +527,7 @@ fn the_real_fixtures_agree_with_the_recorded_evidence() {
 fn every_stored_fixture_this_suite_names_exists() {
     for relative in [
         "forms/nevfoglalasi-conforming.xml",
+        "forms/nevfoglalasi-no-schema-location.xml",
         "forms/nevfoglalasi-bad-registry-number.xml",
         "schemas/manifest.json",
         "schemas/good",
@@ -516,6 +553,7 @@ mod faked {
 
     stubs!(
         a_conforming_document_reports_a_passed_check,
+        a_conforming_form_without_the_root_schema_location_fails,
         a_conforming_document_prints_the_bundle_and_validator_lines,
         a_nonconforming_document_reports_redacted_findings,
         a_nonconforming_document_prints_one_line_per_finding,

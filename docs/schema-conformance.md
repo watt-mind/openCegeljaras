@@ -356,7 +356,7 @@ xmllint that needs those fails closed as `validator_unavailable`.
 | `validator` | `{ name: "xmllint", version, exit_code }`; null before step 3; `version` or `exit_code` null when not established |
 | `findings` | Array of `{ line, element, message }` in validator order; empty on exit 0; null before step 6 |
 | `findings_truncated`, `unparsed_lines`, `values_redacted` | Booleans and a count; null before step 6 |
-| `checks` | `well_formed`, `xsd_conformance`, `signature`, `authority_acceptance` |
+| `checks` | `well_formed`, `xsd_conformance`, `schema_location`, `signature`, `authority_acceptance` |
 | `warnings` | Array of `{ code, message }` technical-conditions warnings about the prolog; null when the input was refused |
 | `notice` | Fixed text below |
 
@@ -369,7 +369,21 @@ it. `producer_comment_missing`: no comment precedes the root element; the
 conditions recommend one naming the producing program and its version. The
 href is compared as a string and never fetched.
 
-Exit 0: conforming; `checks.xsd_conformance = "passed"`, `ok: true`. The
+`checks.schema_location` is `passed` when the recognised form's root
+carries the official `xsi:schemaLocation` pair (see `root_schema_location`
+in [form-inspection.md](form-inspection.md)), `failed` otherwise, and
+`not_performed` for a document that is not a recognised form. The validator
+is handed the schema explicitly, so the attribute never affects
+`xsd_conformance`; the court's portal does read it, and on 2026-12-08 it
+rejected an XSD-conforming founding form whose root lacked it ("Formanyomtatvány
+sémadefiníciója – nem felel meg egyik érvényes XML sémadefiníciónak sem").
+A conforming form whose check failed exits 4 with `schema_location_missing`
+or `schema_location_mismatch`, and the human report prints
+`schema location: failed` with the expected value. An earlier error
+(nonconformant, unavailable validator) stays the one reported.
+
+Exit 0: conforming; `checks.xsd_conformance = "passed"`,
+`checks.schema_location = "passed"`, `ok: true`. The
 `notice` reads "XSD conformance of one form against the pinned 2026 graph
 as interpreted by the named libxml2 version; not the technical conditions,
 not a signature check, not acceptance".

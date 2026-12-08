@@ -163,7 +163,14 @@ encoding="UTF-8"?>`, then the official stylesheet instruction
 href="https://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101.xslt"
 ?>` that the e-cégeljárás technical conditions expect, then the recommended
 producer comment `<!-- Program: openCegeljaras VERSION -->` with the crate
-version, so the golden files change when the version does. The stylesheet
+version, so the golden files change when the version does. The root
+`n:Nyomtatvány` also declares `xmlns:xsi` and an `xsi:schemaLocation` pairing
+the namespace
+`http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101#`
+with the schema
+`http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101.xsd`,
+last among its attributes: the court's portal rejected an XSD-conforming
+form without it on 2026-12-08. The stylesheet
 is named, never fetched. The document uses LF line ends, two-space
 indentation of element-only content, no whitespace inside simple content,
 and a final newline. Every namespace used is declared once on

@@ -5,6 +5,7 @@ mod fields;
 mod form;
 mod jdk;
 mod output;
+mod receipt;
 mod schemas;
 mod validate;
 mod xmllint;
@@ -55,6 +56,11 @@ enum Command {
     Form {
         #[command(subcommand)]
         command: FormCommand,
+    },
+    /// Read-only operations on one company-court digital receipt.
+    Receipt {
+        #[command(subcommand)]
+        command: receipt::ReceiptCommand,
     },
     /// Read-only operations on the pinned schema manifest and a local mirror.
     Schemas {
@@ -221,6 +227,7 @@ fn run() -> u8 {
         Command::Form {
             command: FormCommand::Create(args),
         } => create::create(&args),
+        Command::Receipt { command } => receipt::run(&command),
         Command::Schemas { command } => schemas::run(&command),
     };
 

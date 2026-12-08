@@ -16,6 +16,8 @@
   request variant of `form create` for a Kft founded by its members.
 - [Dossier preflight](dossier-preflight.md): contract for dossier
   inspection and deterministic preflight findings.
+- [Receipt inspection](receipt-inspect.md): contract for reading a
+  company-court digital receipt.
 - [Testing](testing.md): checks and synthetic fixture requirements.
 - [Releasing](releasing.md): inactive release setup and prerequisites.
 - [Claude orchestrator](../orchestrator.md): server launch and bounded initial work.
