@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- `receipt inspect RECEIPT.et3 [--dossier ES3]` reads a company-court
+  digital receipt through `openszigno extract` and `pdftotext`: outcome
+  (accepted and forwarded, or rejected), filing id, receipt times,
+  addressee, court, the `Hiba,` lines, and the submitted dossier's SHA-256
+  against the receipt's file digest. Read-only; verifies no signature.
+  Exit 4 for a rejected filing, 5 when a tool is missing.
+- `form create` writes the root `xsi:schemaLocation` pairing the 2026
+  wrapper namespace with `cegnyomtatvany-20260101.xsd`.
+  On 2026-12-08 the court's portal rejected an XSD-conforming founding form
+  without it. `form inspect` reports `input.root_schema_location`
+  (`official`, `absent`, `other`), and `form validate` adds
+  `checks.schema_location`: a conforming form without the official pair now
+  exits 4 with `schema_location_missing` or `schema_location_mismatch`.
 - `form create` writes the official `xml-stylesheet` instruction
   (`cegnyomtatvany-20260101.xslt`) and a producer comment naming
   openCegeljaras and its version before the root element, as the

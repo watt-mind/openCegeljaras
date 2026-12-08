@@ -14,6 +14,12 @@ digest-verified mirror of the pinned schema bundle, `xmllint` from libxml2
 2.9.14 and the independent Python `xmlschema` 4.3.2 agreed that
 `nevfoglalasi-conforming.xml` conforms to the 2026 form graph and that
 `nevfoglalasi-bad-registry-number.xml` violates the `cegjegyzekszam` pattern.
+On **2026-12-08** the conforming fixture gained the root
+`xsi:schemaLocation` the court's portal requires; an XSI attribute does not
+change XSD conformance. `nevfoglalasi-no-schema-location.xml` is the same form
+without it: XSD-conforming, but `form validate` fails it with
+`schema_location_missing`, because the portal rejected exactly such a form on
+2026-12-08.
 That is recorded evidence, not something the test suite re-establishes on every
 run, and it is not the technical conditions, not a signature check, and not
 acceptance by any authority. Nothing here establishes signature validity,

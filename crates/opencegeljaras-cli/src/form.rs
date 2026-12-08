@@ -189,6 +189,7 @@ pub(crate) fn inspection_data(inspection: &Inspection) -> Value {
             "encoding": input.encoding,
             "stylesheet_pi": input.stylesheet_pi,
             "schema_location_declared": input.schema_location_declared,
+            "root_schema_location": input.root_schema_location.code(),
         },
         "root": {
             "local_name": inspection.root.local_name,
@@ -269,6 +270,10 @@ pub(crate) fn human_document_facts(inspection: &Inspection) -> String {
     report.push_str(&format!(
         "schema location declared: {}\n",
         input.schema_location_declared
+    ));
+    report.push_str(&format!(
+        "root schema location: {}\n",
+        input.root_schema_location.code()
     ));
     report.push_str(&format!("elements: {}\n", structure.elements));
     report.push_str(&format!("max depth: {}\n", structure.max_depth));

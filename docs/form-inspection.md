@@ -200,6 +200,15 @@ including `UnknownEntityReference`, `EntityReferenceLoop`, `NonXmlChar`, and
 - `schema_location_declared` is true when any element carries
   `schemaLocation` or `noNamespaceSchemaLocation` in the XSI namespace
   `http://www.w3.org/2001/XMLSchema-instance`. The value is never read.
+- `root_schema_location` says how the root element's `xsi:schemaLocation`
+  names the wrapper schema: `official` when its whitespace-separated pairs
+  include `http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101#`
+  followed by
+  `http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany/cegnyomtatvany-20260101.xsd`,
+  `absent` when the root has none, and `other` otherwise. Only that pair is
+  compared; nothing is resolved or echoed. The court's portal rejected an
+  XSD-conforming form without it on 2026-12-08, so `form validate` fails
+  anything but `official`.
 - A root element in the XSD namespace or the XMLDSig namespace is reported
   as `unrecognized_root`; the inspector does not interpret schemas or
   signatures.
@@ -315,7 +324,8 @@ the [architecture](architecture.md). Nothing else in this contract changes.)
     "xml_declaration": true,
     "encoding": "UTF-8",
     "stylesheet_pi": true,
-    "schema_location_declared": false
+    "schema_location_declared": false,
+    "root_schema_location": "absent"
   },
   "root": { "local_name": "Nyomtatvány", "namespace": "http://…#" },
   "form": {
@@ -383,10 +393,10 @@ Rules for the fields:
 One fact per line in this order: `status:`, `profile:`, `variant:`,
 `root:` (as `"local_name" in "namespace"`), `encoding:`, `bom:`,
 `xml declaration:`, `stylesheet pi:`, `schema location declared:`,
-`elements:`, `max depth:`, `attributes:`, `text bytes:`, `sections:` (comma
-separated `"name"×count`, or `none`), `namespaces:` (one per following
-indented line), then the boundary lines `well-formed: passed`,
-`xsd conformance: not performed`, `verification: not performed`,
+`root schema location:`, `elements:`, `max depth:`, `attributes:`,
+`text bytes:`, `sections:` (comma separated `"name"×count`, or `none`),
+`namespaces:` (one per following indented line), then the boundary lines
+`well-formed: passed`, `xsd conformance: not performed`, `verification: not performed`,
 `submission: not performed`. Null values print as `none`. Exit 4 prints the
 report and the stderr line; exit 1 prints nothing on stdout.
 

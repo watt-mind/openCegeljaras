@@ -1,0 +1,50 @@
+                              IGAZSÁGÜGYI MINISZTÉRIUM
+
+          CÉGINFORMÁCIÓS ÉS AZ ELEKTRONIKUS CÉGELJÁRÁSBAN
+                     KÖZREMŰKÖDŐ SZOLGÁLAT
+
+
+dr. Minta Ügyvéd
+(Kamarai azonosító szám: 99999999;
+Irodai cím: 9999 Példaváros, Minta utca 1.)
+
+Dr. Minta Ügyvédi Iroda
+
+minta.ugyved@example.com
+
+FIGYELEM: A Ctv. 38/A. § (3) bekezdése alapján jelen igazolás csak elektronikusan és fokozott biztonságú
+elektronikus aláírással, időbélyegzővel együtt érvényes!
+
+Tárgy: Elektronikus Igazolás - Példa Korlátolt Felelősségű Társaság c égbejegyzési kérelem
+
+Tisztelt dr. Minta Ügyvéd!
+
+Tájékoztatjuk, hogy az IM Céginformációs Szolgálata a(z) Példa Korlátolt Felelősségű
+Társaság (9999 Példaváros, Minta utca 2.) cégbejegyzési kérelmét
+2026. január 5. 9 óra 7 perc 3 másodperckor a(z) 100000000000001 azonosító számon befogadta.
+
+
+
+
+ A Ctv. 38/A. § (2) bekezdése alapján a kérelme jelen elektronikus igazolás kiállításával egyidőben
+                         továbbításra került az illetékes cégbíróság számára.
+
+
+
+
+A kérelmével kapcsolatban további információt a Fővárosi Törvényszék Cégbírósága tud adni.
+
+Kelt: Budapest, 2026. január 5.
+
+
+                                                                       Tisztelettel:
+                                                               IM Céginformációs Szolgálat
+                                  Ellenőrzések teljes listája
+     I. Az IM Céginformációs Szolgálat honlapján az aláíróprogram által előállított e-akta
+     műszaki megfelelőségének ellenőrzése:
+             Az elektronikus kérelem/akta típusa.
+             Formanyomtatvány sémadefiníciója.
+                                  Rövidítések és jelmagyarázat
+
+                         Az ellenőrzés a kérelem alapján releváns és lefutott, amely elutasításra okot adó
+                         hibát talált.

@@ -217,6 +217,17 @@ pub fn serialise(root: &Element) -> String {
         declarations.push_str(&ns.uri());
         declarations.push('"');
     }
+    if root.ns == Ns::N {
+        // The portal rejects a wrapper whose root does not name its schema,
+        // even when the form conforms to it.
+        declarations.push_str("\n    xmlns:xsi=\"");
+        declarations.push_str(crate::form::tree::XSI_NAMESPACE);
+        declarations.push_str("\"\n    xsi:schemaLocation=\"");
+        declarations.push_str(crate::form::WRAPPER_NAMESPACE);
+        declarations.push(' ');
+        declarations.push_str(crate::form::WRAPPER_SCHEMA);
+        declarations.push('"');
+    }
     let mut out = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
     out.push_str("<?xml-stylesheet type=\"text/xsl\" href=\"");
     out.push_str(crate::form::OFFICIAL_STYLESHEET);

@@ -31,6 +31,7 @@ fn capabilities_reports_the_read_only_domain_surface() {
             "form fields",
             "form diff",
             "form create",
+            "receipt inspect",
             "schemas list",
             "schemas verify"
         ])
@@ -51,7 +52,7 @@ fn capabilities_human_output_states_every_boundary() {
     let text = String::from_utf8(output.stdout).expect("output should be UTF-8");
     assert!(text.contains("stage: scaffold"));
     assert!(text.contains(
-        "implemented operations: form inspect, form validate, form fields, form diff, form create, schemas list, schemas verify"
+        "implemented operations: form inspect, form validate, form fields, form diff, form create, receipt inspect, schemas list, schemas verify"
     ));
     assert!(text.contains("verification: not performed"));
     assert!(text.contains("submission: not performed"));

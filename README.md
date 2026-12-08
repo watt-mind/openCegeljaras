@@ -75,7 +75,7 @@ cargo run --locked -p opencegeljaras-cli -- form create \
 
 `capabilities` reports `stage: "scaffold"` and
 `operations: ["form inspect", "form validate", "form fields", "form diff",
-"form create", "schemas list", "schemas verify"]`.
+"form create", "receipt inspect", "schemas list", "schemas verify"]`.
 Introspection commands are listed separately from document operations.
 `form inspect` exits 0 for a recognised 2026 form, 1 for an input it refuses,
 and 4 for a well-formed document that is not a supported form; recognition is
@@ -131,6 +131,18 @@ supported validator, or a validator that produced no result — so conformance i
 reported as `not_performed` rather than as a failure. Findings have every
 document value replaced by `'…'`; `--show-values` keeps them and can expose
 personal data, so pass it only when you want the values.
+
+## Reading a court receipt
+
+`receipt inspect RECEIPT.et3 [--dossier ES3] [--json]` reads one
+company-court digital receipt and reports whether the filing was accepted
+and forwarded or rejected, the filing id, the receipt times, the addressee
+and court, and every `Hiba,` line. With `--dossier` it compares the submitted
+dossier's SHA-256 with the receipt's file digest. It needs `openszigno` (a
+release that extracts documents attached to a signature) and `pdftotext`,
+verifies no signature, and never acknowledges service: exit 0 means
+accepted with no errors, 4 a rejection or a failed check, 5 a missing tool.
+See the [receipt inspection contract](docs/receipt-inspect.md).
 
 ## Creating a change-registration form
 

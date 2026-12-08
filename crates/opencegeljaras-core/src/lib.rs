@@ -1,6 +1,7 @@
 //! I/O-free capability and source-catalogue model for openCegeljaras.
 
 pub mod form;
+pub mod receipt;
 pub mod schema;
 
 use serde::{Deserialize, Serialize};
@@ -16,6 +17,7 @@ pub const OPERATIONS: &[&str] = &[
     "form fields",
     "form diff",
     "form create",
+    "receipt inspect",
     "schemas list",
     "schemas verify",
 ];
@@ -78,6 +80,7 @@ mod tests {
                 "form fields",
                 "form diff",
                 "form create",
+                "receipt inspect",
                 "schemas list",
                 "schemas verify"
             ]

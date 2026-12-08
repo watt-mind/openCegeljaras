@@ -226,6 +226,11 @@ enum ValidateError {
     JavaUnavailable,
     /// A supported validator ran but produced no conformance result.
     ValidatorFailed,
+    /// The form conforms, but its root carries no `xsi:schemaLocation`.
+    SchemaLocationMissing,
+    /// The form conforms, but its root's `xsi:schemaLocation` does not name
+    /// the official wrapper schema.
+    SchemaLocationMismatch,
 }
 
 impl ValidateError {
@@ -236,6 +241,8 @@ impl ValidateError {
             Self::BundleUnverified => "bundle_unverified",
             Self::ValidatorUnavailable | Self::JavaUnavailable => "validator_unavailable",
             Self::ValidatorFailed => "validator_failed",
+            Self::SchemaLocationMissing => "schema_location_missing",
+            Self::SchemaLocationMismatch => "schema_location_mismatch",
         }
     }
 
@@ -249,13 +256,15 @@ impl ValidateError {
             Self::ValidatorUnavailable => SUPPORTED_VALIDATORS,
             Self::JavaUnavailable => jdk_engine::SUPPORTED_JAVA,
             Self::ValidatorFailed => "the validator did not produce a conformance result",
+            Self::SchemaLocationMissing => schema_location::SCHEMA_LOCATION_MISSING,
+            Self::SchemaLocationMismatch => schema_location::SCHEMA_LOCATION_MISMATCH,
         }
     }
 
     /// The exit code: 4 for a performed check that failed, 5 otherwise.
     fn exit(self) -> u8 {
         match self {
-            Self::Nonconformant => 4,
+            Self::Nonconformant | Self::SchemaLocationMissing | Self::SchemaLocationMismatch => 4,
             _ => 5,
         }
     }
@@ -459,6 +468,14 @@ fn emit(
     args: &ValidateArgs,
     error: Option<(&str, &str, u8)>,
 ) -> CommandResult {
+    // A conforming form whose root does not name its schema still fails: the
+    // portal rejects it. Any earlier error stays the one reported.
+    let error = error.or_else(|| {
+        outcome
+            .inspection
+            .and_then(|inspection| schema_location::check(inspection).1)
+            .map(|error| (error.code(), error.message(), error.exit()))
+    });
     let data = data(outcome);
     let written = match (args.json, error) {
         (true, None) => write_json(&success(COMMAND, data)),
@@ -528,6 +545,9 @@ fn data(outcome: &Outcome<'_>) -> Value {
         json!({
             "well_formed": "passed",
             "xsd_conformance": outcome.conformance,
+            "schema_location": outcome
+                .inspection
+                .map_or("not_performed", |inspection| schema_location::check(inspection).0),
             "signature": "not_performed",
             "authority_acceptance": "not_performed",
         })
@@ -580,6 +600,7 @@ fn report(outcome: &Outcome<'_>, inspection: &Inspection) -> String {
             report.push_str("  …\n");
         }
     }
+    report.push_str(&schema_location::report_lines(inspection));
     for warning in warnings(inspection) {
         report.push_str(&format!("warning: {}: {}\n", warning.code, warning.message));
     }
@@ -768,6 +789,7 @@ fn is_qualified_name(content: &str) -> bool {
 }
 
 mod jdk_engine;
+mod schema_location;
 
 #[cfg(test)]
 mod tests;

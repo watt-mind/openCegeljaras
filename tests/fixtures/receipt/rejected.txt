@@ -1,0 +1,56 @@
+                                        IGAZSÁGÜGYI MINISZTÉRIUM
+
+          CÉGINFORMÁCIÓS ÉS AZ ELEKTRONIKUS CÉGELJÁRÁSBAN
+                     KÖZREMŰKÖDŐ SZOLGÁLAT
+
+
+minta.ugyved@example.com
+
+FIGYELEM: A Ctv. 38/A. § (3) bekezdése alapján jelen igazolás csak elektronikusan és fokozott biztonságú
+elektronikus aláírással, időbélyegzővel együtt érvényes!
+
+Tárgy: Elektronikus Igazolás - Példa Korlátolt Felelősségű Társaság c égbejegyzési kérelem
+
+Tisztelt Címzett!
+
+Tájékoztatjuk,       hogy       az     IM      Céginformációs        Szolgálata      kérelmét
+2026. január 5. 8 óra 59 perc 10 másodperckor a(z) 100000000000000 azonosító számon befogadta.
+
+
+
+
+   A Ctv. 38/A. § (1) bekezdése alapján kérelme nem került továbbításra az illetékes cégbíróság
+                        számára, kérelmét be nem nyújtottnak kell tekinteni.
+
+
+
+
+      III. Az IM Céginformációs Szolgálat honlapján közzétett követelmények megfelelőségének az
+      ellenőrzése [eCvhr. 5. § (1)]:
+               Formanyomtatvány sémadefiníciója.
+                  Hiba, nem felel meg egyik érvényes XML sémadefinicíóknak sem. Érvényes
+                  sémadefinicíók:    [Séma:    http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany
+                  /cegnyomtatvany-20260101#         XSD:       http://schema.e-cegjegyzek.hu/schema
+                  /cegnyomtatvany/cegnyomtatvany-20260101.xsd Érvényesség kezdete: 2026.01.01.]
+                    Javasoljuk forduljon a nyomtatványkitöltő szoftver készítőjéhez a hiba okának felderítése és javítása érdekében.
+
+              Formanyomtatvány fejlécében hivatkozott stíluslap.
+
+Kelt: Budapest, 2026. január 5.
+
+                                          Ellenőrzések teljes listája
+     III. Az IM Céginformációs Szolgálat honlapján közzétett követelmények megfelelőségének az
+     ellenőrzése [eCvhr. 5. § (1)]:
+              Formanyomtatvány formátuma.
+              Formanyomtatvány sémadefiníciója.
+                 Hiba, nem felel meg egyik érvényes XML sémadefinicíóknak sem. Érvényes
+                 sémadefinicíók:    [Séma:   http://schema.e-cegjegyzek.hu/schema/cegnyomtatvany
+                 /cegnyomtatvany-20260101#        XSD:       http://schema.e-cegjegyzek.hu/schema
+                 /cegnyomtatvany/cegnyomtatvany-20260101.xsd Érvényesség kezdete: 2026.01.01.]
+                 Javasoljuk forduljon a nyomtatványkitöltő szoftver készítőjéhez a hiba okának felderítése és javítása érdekében.
+
+
+                                  Rövidítések és jelmagyarázat
+
+                         Az ellenőrzés a kérelem alapján releváns és lefutott, amely elutasításra okot adó
+                         hibát talált.

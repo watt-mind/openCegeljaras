@@ -408,3 +408,69 @@ fn the_depth_limit_holds_on_a_thread_with_a_tiny_stack() {
     let inspection = outcome.expect("a well-formed document is inspected");
     assert_eq!(inspection.structure.max_depth, 128);
 }
+
+fn with_root_schema_location(value: Option<&str>) -> Inspection {
+    let attribute = value.map_or_else(String::new, |value| {
+        format!(
+            " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"{value}\""
+        )
+    });
+    inspected(&format!(
+        "<n:Nyomtatvány xmlns:n=\"{WRAPPER_NAMESPACE}\"{attribute}/>"
+    ))
+}
+
+#[test]
+fn the_root_schema_location_is_official_only_for_the_wrapper_pair() {
+    let official = format!("{WRAPPER_NAMESPACE} {WRAPPER_SCHEMA}");
+    assert_eq!(
+        with_root_schema_location(Some(&official))
+            .input
+            .root_schema_location,
+        RootSchemaLocation::Official
+    );
+    // Extra pairs and extra whitespace do not hide the official one.
+    let padded = format!("urn:a a.xsd\n  {WRAPPER_NAMESPACE}\t{WRAPPER_SCHEMA} ");
+    assert_eq!(
+        with_root_schema_location(Some(&padded))
+            .input
+            .root_schema_location,
+        RootSchemaLocation::Official
+    );
+    assert_eq!(
+        with_root_schema_location(None).input.root_schema_location,
+        RootSchemaLocation::Absent
+    );
+    for other in [
+        format!("{WRAPPER_NAMESPACE} x.xsd"),
+        format!("{WRAPPER_SCHEMA} {WRAPPER_NAMESPACE}"),
+        WRAPPER_NAMESPACE.to_owned(),
+        format!(
+            "{WRAPPER_NAMESPACE} {}",
+            WRAPPER_SCHEMA.replace("http:", "https:")
+        ),
+    ] {
+        assert_eq!(
+            with_root_schema_location(Some(&other))
+                .input
+                .root_schema_location,
+            RootSchemaLocation::Other,
+            "{other}"
+        );
+    }
+}
+
+#[test]
+fn only_the_root_element_counts_for_the_root_schema_location() {
+    let text = format!(
+        "<n:Nyomtatvány xmlns:n=\"{WRAPPER_NAMESPACE}\" \
+         xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\
+         <n:X xsi:schemaLocation=\"{WRAPPER_NAMESPACE} {WRAPPER_SCHEMA}\"/></n:Nyomtatvány>"
+    );
+    let inspection = inspected(&text);
+    assert!(inspection.input.schema_location_declared);
+    assert_eq!(
+        inspection.input.root_schema_location,
+        RootSchemaLocation::Absent
+    );
+}
